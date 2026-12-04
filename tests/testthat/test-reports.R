@@ -249,7 +249,8 @@ test_that("render_report() passes the session's library paths to Quarto (P10)", 
   on.exit(.libPaths(withr_lib), add = TRUE)
   .libPaths(c(lib, withr_lib))
   old <- Sys.getenv(c("R_LIBS", "REGIONSPC_SRC"), unset = NA)
-  Sys.setenv(R_LIBS = "C:/previous/lib")
+  prev_lib <- if (.Platform$OS.type == "windows") "C:/previous/lib" else "/previous/lib"
+  Sys.setenv(R_LIBS = prev_lib)
   on.exit(RegionSPC:::.restore_env(old), add = TRUE)
   seen <- NULL
   local_mocked_bindings(.quarto_bin = function() "quarto")
@@ -267,10 +268,10 @@ test_that("render_report() passes the session's library paths to Quarto (P10)", 
   # the session's library paths come first, in order, then the old R_LIBS
   expect_equal(libs[seq_along(.libPaths())], norm(.libPaths()))
   expect_identical(libs[1], norm(lib))
-  expect_true("C:/previous/lib" %in% libs)
+  expect_true(prev_lib %in% libs)
   expect_identical(seen[["QUARTO_PATH"]], "quarto")
   # restored after the call
-  expect_identical(Sys.getenv("R_LIBS"), "C:/previous/lib")
+  expect_identical(Sys.getenv("R_LIBS"), prev_lib)
   expect_identical(Sys.getenv("QUARTO_PATH", unset = NA), q_before)
   # .report_r_libs() drops duplicates and empty entries
   Sys.setenv(R_LIBS = "")

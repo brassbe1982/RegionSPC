@@ -380,10 +380,12 @@ test_that("regional effects are matched by name, not by position", {
     expect_equal(b$estimate[match(a$region_id, b$region_id)], a$estimate,
                  tolerance = 1e-3)
   }
-  # mgcv received the neighbour list with names = factor levels
+  # mgcv received the neighbour list with names = factor levels; mgcv
+  # matches regions by name (knot order differs across mgcv versions)
   sm <- RegionSPC:::.find_smooth(fit2$fit$gam3, "region_id")
-  expect_equal(levels(sm$knots), names(nb2))
-  expect_equal(unname(lapply(sm$xt$nb, as.integer)), unname(nb2))
+  expect_setequal(levels(sm$knots), names(nb2))
+  nb_names <- function(l) lapply(l, function(v) sort(names(l)[as.integer(v)]))
+  expect_equal(nb_names(sm$xt$nb)[names(nb2)], nb_names(nb2))
 })
 
 test_that("mplpms_probs() matches GJRM::copula.prob()", {

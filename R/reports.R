@@ -243,6 +243,7 @@ render_report <- function(bundle,
 
 .slug <- function(x) {
   x <- iconv(as.character(x), "UTF-8", "ASCII//TRANSLIT", sub = "")
+  x <- gsub("['`^~\"]", "", x)  # macOS iconv writes an accent mark before the letter
   x <- gsub("[^A-Za-z0-9]+", "-", x)
   gsub("^-|-$", "", x)
 }
