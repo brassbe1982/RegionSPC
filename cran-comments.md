@@ -14,8 +14,10 @@ Economic and Monetary Union as the built-in case study.
   on the built tarball.
 * win-builder (devel and release): [pending]
 * macOS builder (release): [pending]
-* GitHub Actions (windows, macOS, ubuntu x release, devel, oldrel-1):
-  [pending; workflow in .github/workflows/R-CMD-check.yaml]
+* GitHub Actions: windows and ubuntu (release, devel, oldrel-1) and macOS
+  (release, oldrel-1): all 8 jobs pass (0 errors, 0 warnings). macOS R-devel
+  is not in the matrix because the runner has no CRAN binaries for R-devel
+  and cannot build the dependencies Matrix and sf from source.
 * R-hub: [pending]
 
 ## R CMD check results
@@ -24,14 +26,11 @@ Local Windows, R 4.6.2, `R CMD check --as-cran` on the built tarball, in
 CRAN mode (`NOT_CRAN` unset), with CRAN's incoming checks (remote URL checks
 included) and the PDF manual:
 
-    0 errors | 0 warnings | 1 note   (Status: 1 NOTE; 4 min 59 s)
+    0 errors | 0 warnings | 1 note   (Status: 1 NOTE; about 4 minutes)
 
 * checking CRAN incoming feasibility ... NOTE
   - New submission.
-  - Possibly invalid URLs (404): https://github.com/brassbe1982/RegionSPC,
-    its /issues and /actions pages, and
-    https://github.com/brassbe1982/RegionSPCapp. The repositories will be
-    public before submission; [pending: re-run the check once they exist].
+  The GitHub URLs in DESCRIPTION resolve (the repositories are public).
 
 The local MiKTeX installation can write a file 'lastMiKTeXException' to the
 temporary directory while the PDF manual is built. It does not come from
@@ -64,9 +63,9 @@ win-builder that the detritus check is clean.]
   copula model at build time (precomputed results are small rds files in
   `vignettes/precomputed/`); they build in a few seconds.
 * Tests: the long model fits are skipped on CRAN (`skip_on_cran()`).
-  In the local `--as-cran` check: examples 21 s, examples with
-  `--run-donttest` 107 s, tests 44 s (1,499 expectations run, 39 blocks
-  skipped on CRAN), vignette re-building 21 s, whole check about 5 minutes.
+  In the local `--as-cran` check: examples 17 s, examples with
+  `--run-donttest` 89 s, tests 18 s, vignette re-building 16 s, whole
+  check about 4 minutes.
 
 ## Other notes
 
