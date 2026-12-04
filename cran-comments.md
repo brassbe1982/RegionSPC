@@ -12,13 +12,17 @@ Economic and Monetary Union as the built-in case study.
 
 * local Windows 11, R 4.6.2 (x86_64-w64-mingw32/x64): `R CMD check --as-cran`
   on the built tarball.
-* win-builder (devel and release): [pending]
-* macOS builder (release): [pending]
+* win-builder R-release (R 4.6.2, Windows Server 2022): Status 1 NOTE (New
+  submission; possibly misspelled words in DESCRIPTION, all proper names,
+  method names such as CUSUM and EWMA, and the French survey title
+  'Enquete Harmonisee sur les Conditions de Vie des Menages').
+* win-builder R-devel (2026-11-17 r90926, Windows Server 2022): Status 1 NOTE
+  (the same New submission and spelling NOTE as R-release).
+* macOS builder (R 4.6.1 Patched, aarch64-apple-darwin23): Status OK.
 * GitHub Actions: windows and ubuntu (release, devel, oldrel-1) and macOS
   (release, oldrel-1): all 8 jobs pass (0 errors, 0 warnings). macOS R-devel
   is not in the matrix because the runner has no CRAN binaries for R-devel
   and cannot build the dependencies Matrix and sf from source.
-* R-hub: [pending]
 
 ## R CMD check results
 
@@ -36,8 +40,9 @@ The local MiKTeX installation can write a file 'lastMiKTeXException' to the
 temporary directory while the PDF manual is built. It does not come from
 the package, so the local check excluded that one file name from the
 temp-directory detritus check (`_R_CHECK_THINGS_IN_TEMP_DIR_EXCLUDE_` set to
-`^lastMiKTeXException$`); nothing else was excluded. [pending: confirm on
-win-builder that the detritus check is clean.]
+`^lastMiKTeXException$`); nothing else was excluded. On win-builder, with
+no exclusion, the check reports no problems (win-builder does not run the
+temp-directory detritus check).
 
 ## Data and licences
 
