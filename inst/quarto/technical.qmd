@@ -1,0 +1,152 @@
+---
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    embed-resources: true
+    fig-format: png
+    html-math-method: mathml
+  docx:
+    toc: true
+    toc-depth: 1
+    fig-format: png
+  pdf:
+    pdf-engine: xelatex
+    toc: true
+    toc-depth: 1
+    geometry: margin=2cm
+    fig-format: png
+    papersize: a4
+params:
+  bundle: ""
+  legacy: ""
+  lang: "en"
+  country: ""
+  region: ""
+  leaflet: false
+---
+
+```{r setup}
+#| include: false
+source("_setup.R")
+```
+
+`r s("tech_intro", bloc = ctx$bloc, y1 = ctx$y1, y2 = ctx$y2)`
+
+{{< include _partials/_mode_note.qmd >}}
+
+# `r s("h_tech_data")`
+
+`r s("tech_data_text", unit = rpt$.rpt_unit(ctx), welfare = rpt$.rpt_welfare(ctx))`
+
+```{r households}
+#| results: asis
+heading(2, s("h_tech_households"))
+out(rpt$.rpt_tab_households(ctx))
+heading(2, s("h_tech_lines"))
+para(s("tech_lines_text", currency = B$spec$currency %||% ""))
+out(rpt$.rpt_tab_poverty_lines(ctx))
+```
+
+# `r s("h_tech_indices")`
+
+`r s("tech_indices_text")`
+
+$$
+G = \frac{\sum_i (2R_i - w_i)\, w_i\, y_i}{N\,T} - 1, \qquad
+A_\varepsilon = 1 - \frac{1}{\mu}\Big(\frac{1}{N}\sum_i w_i\, y_i^{1-\varepsilon}\Big)^{1/(1-\varepsilon)}
+$$
+
+$$
+W = \frac{1}{N}\sum_{i:\,y_i<z} w_i \ln\frac{z}{y_i}, \qquad
+\mathrm{FGT}_\alpha = \frac{1}{N}\sum_{i:\,y_i<z} w_i \Big(1 - \frac{y_i}{z}\Big)^{\alpha}, \qquad
+S = H\,\big(I + (1 - I)\,G_p\big)
+$$
+
+`r s("tech_indices_notation")`
+
+# `r s("h_tech_se")`
+
+`r s("tech_se_text")`
+
+```{r se}
+#| results: asis
+d <- rpt$.rpt_tab_se(ctx)
+if (is.null(d)) para(s("tech_se_none")) else {
+  out(d)
+  para(s("tech_se_reading"))
+}
+```
+
+# `r s("h_tech_rules")`
+
+`r s("tech_rules_text")`
+
+$$
+\text{S2: } I_r > \mathrm{CL}, \qquad \text{S3: } I_{r,2} - I_{r,1} > 0, \qquad
+\text{S2*: } \frac{I_r - \mathrm{CL}}{\sqrt{V(I_r - \mathrm{CL})}} > z_{1-\alpha}, \qquad
+\text{S3*: } \frac{I_{r,2} - I_{r,1}}{\sqrt{s_{r,1}^2 + s_{r,2}^2}} > z_{1-\alpha}
+$$
+
+```{r rules}
+bullets(c(s("rule_s1"), s("rule_s2"), s("rule_s3"), s("rule_cal"),
+          s("rule_priority"), s("tech_rule_register"), s("tech_rule_tests")))
+```
+
+# `r s("h_tech_mc")`
+
+```{r mc}
+#| results: asis
+info <- rpt$.rpt_mc_info(ctx, "signals")
+if (is.null(info)) para(s("none_available")) else {
+  para(s("tech_mc_signals_text", reps = info$reps, regions = info$regions,
+         countries = info$countries, profiles = info$profiles))
+  heading(2, s("h_tech_mc_signals"))
+  out(rpt$.rpt_tab_mc_signals(ctx, "fgt0"))
+  para(s("tech_mc_signals_reading"))
+}
+info <- rpt$.rpt_mc_info(ctx, "indices")
+if (!is.null(info)) {
+  heading(2, s("h_tech_mc_indices"))
+  para(s("tech_mc_indices_text", reps = info$reps))
+  out(rpt$.rpt_tab_mc_indices(ctx))
+  para(s("tech_mc_indices_reading"))
+}
+info <- rpt$.rpt_mc_info(ctx, "mplpms")
+if (!is.null(info)) {
+  heading(2, s("h_tech_mc_mplpms"))
+  para(s("tech_mc_mplpms_text", reps = info$reps))
+  out(rpt$.rpt_tab_mc_mplpms(ctx))
+  para(s("tech_mc_mplpms_reading"))
+}
+```
+
+# `r s("h_tech_phase2")`
+
+`r s("tech_phase2_text")`
+
+```{r phase2}
+#| results: asis
+if (has("mplpms")) {
+  out(rpt$.rpt_tab_mplpms(ctx))
+  f <- B$mplpms$formula
+  if (!is.null(f)) {
+    para(s("tech_formula_text"))
+    cat("```\n", paste(vapply(names(f), function(k) paste0(k, ": ",
+        paste(trimws(f[[k]]), collapse = " ")), ""), collapse = "\n\n"),
+        "\n```\n\n", sep = "")
+  }
+} else para(s("tech_phase2_none"))
+```
+
+# `r s("h_tech_limitations")`
+
+`r s("tech_limitations_text")`
+
+```{r limitations}
+bullets(unlist(ctx$S$limitations))
+```
+
+{{< include _partials/_caveats.qmd >}}
+
+{{< include _partials/_about.qmd >}}

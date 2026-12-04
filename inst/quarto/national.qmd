@@ -1,0 +1,115 @@
+---
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    embed-resources: true
+    fig-format: png
+  docx:
+    toc: true
+    toc-depth: 1
+    fig-format: png
+  pdf:
+    pdf-engine: xelatex
+    toc: true
+    toc-depth: 1
+    geometry: margin=2cm
+    fig-format: png
+    papersize: a4
+params:
+  bundle: ""
+  legacy: ""
+  lang: "en"
+  country: ""
+  region: ""
+  leaflet: false
+---
+
+```{r setup}
+#| include: false
+source("_setup.R")
+```
+
+`r s("national_intro", country = rpt$.cname(ctx, ctx$country), bloc = ctx$bloc, y1 = ctx$y1, y2 = ctx$y2)`
+
+{{< include _partials/_mode_note.qmd >}}
+
+# `r s("h_key_messages")`
+
+```{r key-messages}
+bullets(rpt$.rpt_national_messages(ctx))
+```
+
+# `r s("h_nat_indices")`
+
+`r s("nat_indices_text", country = rpt$.cname(ctx, ctx$country), y2 = ctx$y2)`
+
+```{r national-table}
+#| results: asis
+out(rpt$.rpt_tab_national(ctx, indices = unique(as.data.frame(B$signals$country)$index), country = ctx$country))
+para(s("marks_legend"))
+```
+
+# `r s("h_nat_regions")`
+
+`r s("nat_regions_text", index = rpt$.ilab(ctx, ctx$hc), y2 = ctx$y2)`
+
+```{r regions-table}
+#| results: asis
+out(rpt$.rpt_tab_regions(ctx, country = ctx$country))
+para(s("marks_legend"))
+```
+
+```{r regions-maps}
+#| fig-height: 5
+fig(rpt$.rpt_map(ctx, profile = ctx$y2, country = ctx$country, labels = TRUE))
+fig(rpt$.rpt_map(ctx, profile = "change", country = ctx$country, labels = TRUE))
+```
+
+```{r regions-charts}
+#| fig-height: 4.5
+fig(rpt$.rpt_chart(ctx, profile = ctx$y2, country = ctx$country))
+fig(rpt$.rpt_chart(ctx, index = ctx$gini, profile = ctx$y2, country = ctx$country))
+```
+
+# `r s("h_nat_register")`
+
+```{r register}
+#| results: asis
+if (has("register")) {
+  d <- rpt$.rpt_tab_register(ctx, "rule", country = ctx$country)
+  para(s("nat_register_text", country = rpt$.cname(ctx, ctx$country)))
+  out(d)
+  if (!is.null(B$register$calibrated)) {
+    para(s("nat_register_cal_text"))
+    out(rpt$.rpt_tab_register(ctx, "calibrated", country = ctx$country))
+  }
+} else para(s("none_available"))
+```
+
+```{r phase2}
+#| results: asis
+if (has("link")) {
+  heading(1, s("h_link"))
+  para(s("link_text"))
+  out(rpt$.rpt_tab_link(ctx, country = ctx$country))
+  cat(bullets(c(s("reading_structural_def"), s("reading_compositional_def"),
+                s("reading_higher_def"))))
+}
+```
+
+```{r policy}
+#| results: asis
+if (has("policy")) {
+  heading(1, s("h_policy"))
+  para(s("policy_text"))
+  out(rpt$.rpt_tab_policy(ctx, country = ctx$country))
+  heading(2, s("h_policy_bloc"))
+  para(s("policy_bloc_text"))
+  out(rpt$.rpt_tab_policy(ctx, bloc = TRUE))
+}
+```
+
+{{< include _partials/_caveats.qmd >}}
+
+{{< include _partials/_about.qmd >}}

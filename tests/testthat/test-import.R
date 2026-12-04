@@ -1,0 +1,23 @@
+test_that("import_legacy_rdata drops per-row geometry and builds regions once", {
+  fx <- readRDS(test_path("fixtures", "legacy_fixture.rds"))
+  sq <- function(x0) sf::st_polygon(list(rbind(c(x0, 0), c(x0 + 1, 0),
+    c(x0 + 1, 1), c(x0, 1), c(x0, 0))))
+  WAEMUDatPanl <- fx
+  WAEMUDatPanl$NAME_2 <- factor(WAEMUDatPanl$NAME_2)
+  WAEMUDatPanl$geometry <- sf::st_sfc(lapply(fx$NAME_2, function(r)
+    if (r == "Centre") sq(0) else sq(1)))
+  WAEMU.polys <- list("1" = matrix(0, 3, 2))
+  f <- file.path(tempdir(), "legacy_import_test.RData")
+  on.exit(unlink(f))
+  save(WAEMUDatPanl, WAEMU.polys, file = f)
+  imp <- import_legacy_rdata(f)
+  expect_false("geometry" %in% names(imp$households))
+  expect_type(imp$households$NAME_2, "character")
+  expect_s3_class(imp$regions, "sf")
+  expect_equal(nrow(imp$regions), 2)
+  expect_s3_class(imp$profile, "spc_profile")
+  expect_identical(imp$polys, WAEMU.polys)
+  tab <- spc_indices(imp$profile, legacy = TRUE)
+  expect_equal(nrow(tab), 2)
+  expect_error(import_legacy_rdata(f, households = "nope"), "not found")
+})

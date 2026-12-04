@@ -1,0 +1,145 @@
+url: https://brassbe1982.github.io/RegionSPC/
+template:
+  bootstrap: 5
+
+home:
+  title: "RegionSPC: statistical process control for regional household consumption"
+
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+
+articles:
+  - title: Get started
+    navbar: ~
+    contents:
+      - getting-started
+  - title: Articles
+    navbar: Articles
+    contents:
+      - waemu-replication
+      - new-bloc
+      - limitations
+      - phase2-mplpms
+
+reference:
+  - title: Package
+    contents:
+      - RegionSPC-package
+  - title: Bloc specification
+    desc: Countries, regions, crosswalks and poverty lines of a regional bloc.
+    contents:
+      - bloc_spec
+      - bloc_waemu
+      - write_bloc_spec
+      - poverty_line
+  - title: Ingest and harmonise
+    desc: Reading EHCVM files, the legacy data and any household table.
+    contents:
+      - read_ehcvm_welfare
+      - harmonise_profiles
+      - as_profile
+      - legacy_profile
+      - import_legacy_rdata
+      - recode_ehcvm
+      - recode_legacy
+      - recode_audit
+      - ehcvm_codebook
+      - ehcvm_core_columns
+      - profile_design
+  - title: Geography
+    desc: Region layers and neighbour structures.
+    contents:
+      - bloc_geometry
+      - bloc_geometry_national
+      - region_adjacency
+      - polys_from_sf
+      - polys_audit
+  - title: Welfare measures
+    contents:
+      - welfare_measure
+  - title: Phase I indices
+    desc: Weighted inequality and poverty indices with design-based standard errors, and decompositions.
+    contents:
+      - spc_indices
+      - gini_index
+      - growth_rate
+      - confint.spc_index_table
+      - spc_layout
+      - ge_decompose
+      - fgt_decompose
+      - datt_ravallion
+      - dfl_decompose
+  - title: Signals, limits and tests
+    desc: Signalling rules, calibrated and sequential limits, the register and cross-national tests.
+    contents:
+      - spc_signals
+      - spc_limits_funnel
+      - spc_limits_sequential
+      - spc_arl
+      - spc_register
+      - spc_anova
+      - games_howell
+  - title: Plots
+    contents:
+      - plot_spc_map
+      - plot_control_chart
+      - plot_funnel
+      - plot_lorenz
+      - plot_profile_hist
+      - plot_register
+      - paper_figures
+  - title: Phase II (MPLPMS)
+    desc: The bivariate copula regression with a spatial smoother.
+    contents:
+      - mplpms_formula
+      - mplpms
+      - mplpms_adjacency
+      - mplpms_compare
+      - mplpms_table
+      - is_regular
+      - mplpms_regional
+      - mplpms_smooths
+      - mplpms_probs
+      - plot_mplpms_map
+      - fit_cache
+  - title: Limitations of the article
+    desc: Functions for Sections 5.2 and 5.3 of the companion article.
+    contents:
+      - limitations
+      - mplpms_pit
+      - margin_diagnostics
+      - margin_select_subgroup
+      - endog_check
+      - local_copula
+      - adjacency_sensitivity
+      - design_bootstrap
+      - subsample_profile
+      - dependence_shift
+  - title: Link and policy
+    desc: Phase I-Phase II correspondence (Table 8) and the policy map (Table 10).
+    contents:
+      - spc_link
+      - policy_map
+      - read_policy_map
+  - title: Simulation
+    contents:
+      - simulate_bloc
+      - simulate_truth
+      - mplpms_simulate
+  - title: Reports and pipeline
+    desc: Results bundles, the errata comparison and Quarto reports.
+    contents:
+      - run_monitoring
+      - spc_bundle
+      - save_bundle
+      - plot.spc_bundle
+      - compare_legacy
+      - render_report
+  - title: Data
+    contents:
+      - waemu_regions
+      - waemu_crosswalk
+      - waemu_poverty_lines
+      - waemu_synthetic

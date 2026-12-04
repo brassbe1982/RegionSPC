@@ -1,0 +1,102 @@
+# Signal -> instrument -> indicator map of the WAEMU application
+# (Table 10 of the companion article, Niankara, under review).
+#
+# Edit freely: policy_map(policy = "my_policy.yaml") reads any file with
+# this structure. Each rule has
+#   id          unique identifier
+#   finding     the monitoring result behind the rule (with its section)
+#   trigger     when the rule applies to a flagged region (see ?policy_map):
+#                 bloc                bloc-level finding, listed once
+#                 flagged             every flagged region
+#                 priority3           S2 (latest profile) and S3 on a poverty index
+#                 persistent_poverty  S2 on a poverty index in both profiles
+#                 rising_poverty      S3 on a poverty index
+#                 top_growth          growth-rate rank <= `top` on one of `indices`
+#                 structural          adverse regional effect after conditioning
+#                                     (lower mean or higher dispersion)
+#                 high_dispersion     regional scale effect in the top quartile
+#                 high_dependence     regional tau in the top quartile
+#                 low_dependence      regional tau in the bottom quartile
+#   target      who or where (as in Table 10)
+#   instrument  the policy instrument
+#   lead_actor  the actor best placed to implement it
+#   indicator   the monitoring indicator that tracks it
+#   sdg         UN Sustainable Development Goals
+version: 1
+bloc: WAEMU
+source: "Table 10 of the companion article (Niankara, under review)"
+rules:
+  - id: poverty_growth_remote
+    finding: "Highest growth of the Watts and Sen indices among the 103 regions; rising poverty severity (3.2.3)"
+    trigger: top_growth
+    indices: [watts, sen]
+    top: 1
+    target: "Kidal (Mali)"
+    instrument: "Mobile-money transfers indexed to seasonal cereal prices; index-based pastoral insurance and destocking support; delivery through remote channels"
+    lead_actor: "National social protection agency, with humanitarian partners"
+    indicator: "Regional Watts and Sen growth; regional mean food effect (fig. 22)"
+    sdg: [1, 2]
+  - id: persistent_poverty_lean_season
+    finding: "Persistent poverty outliers in 2018 and 2021 (3.2.3)"
+    trigger: persistent_poverty
+    target: "Savanes (Togo); Nord (Burkina Faso); Maradi, Zinder (Niger)"
+    instrument: "Transfers scheduled ahead of the lean season; timed release of cereal reserves; continuity of school feeding through the lean months"
+    lead_actor: "National social protection and food security agencies"
+    indicator: "Foster (alpha = 1); wave effect in the conditional food variance"
+    sdg: [1, 2]
+  - id: calendar_disbursement
+    finding: "Second-wave households: -6.57% (food) and -5.38% (non-food) dispersion; +1.25% co-variation (3.3.2)"
+    trigger: flagged
+    target: "Regions in Table 9"
+    instrument: "Calendar-based rather than uniform disbursement: identification after the harvest, delivery ahead of the lean season"
+    lead_actor: "National social protection agencies; WAEMU Commission for calendar harmonisation"
+    indicator: "Wave coefficients in the variance and dependence equations"
+    sdg: [1, 2]
+  - id: education_margin
+    finding: "Diploma premia concentrated at university level (+50.92% non-food); small for the high school certificate (+0.79% food, +6.71% non-food) (3.3.1)"
+    trigger: bloc
+    target: "Upper-secondary students; lagging regions"
+    instrument: "Certified vocational and technical pathways at the upper-secondary margin; regional tertiary access facility with quotas for lagging regions"
+    lead_actor: "Ministries of education; WAEMU Commission"
+    indicator: "Diploma premia in the conditional mean equations"
+    sdg: [4, 8]
+  - id: gender_credit
+    finding: "Female-headed households spend 4.89% (food) and 5.90% (non-food) less; larger non-food gap (3.3.1; 4.1.2)"
+    trigger: bloc
+    target: "Female-headed households; women within polygamous compounds"
+    instrument: "Group-liability microcredit with repayments matched to the harvest cycle; savings products for non-food assets; registration of women's land rights as collateral"
+    lead_actor: "Microfinance institutions supervised by the BCEAO; land administrations"
+    indicator: "Gender coefficients in the conditional mean equations"
+    sdg: [1, 5, 10]
+  - id: urban_rural_markets
+    finding: "Urban premium of 18.06% (food) and 29.58% (non-food), partly nominal (3.3.1; 4.1.2)"
+    trigger: high_dispersion
+    target: "Rural areas of regions with high conditional dispersion"
+    instrument: "Feeder roads and market integration; publication of regional price deflators so that the real gap can be monitored"
+    lead_actor: "Ministries of infrastructure and trade; national statistical institutes"
+    indicator: "Urban coefficient in nominal and real terms; regional variance effects (figs. 24-25)"
+    sdg: [8, 10]
+  - id: dependence_strong
+    finding: "Food/non-food dependence tau = 0.348, higher in 2021/2022 and spatially heterogeneous (3.3.3); upper range of fig. 29"
+    trigger: high_dependence
+    target: "Regions in the upper range of fig. 29"
+    instrument: "Multipurpose cash with single targeting where dependence is strong"
+    lead_actor: "National social protection agencies"
+    indicator: "Regional dependence (Kendall's tau)"
+    sdg: [1, 2, 12]
+  - id: dependence_weak
+    finding: "Food/non-food dependence tau = 0.348, higher in 2021/2022 and spatially heterogeneous (3.3.3); lower range of fig. 29"
+    trigger: low_dependence
+    target: "Regions in the lower range of fig. 29"
+    instrument: "Category-specific instruments with separate targeting where dependence is weak"
+    lead_actor: "National social protection agencies"
+    indicator: "Regional dependence (Kendall's tau)"
+    sdg: [1, 2, 12]
+  - id: structural_investment
+    finding: "Regional effects that persist after conditioning (edf = 102; figs. 22-25)"
+    trigger: structural
+    target: "Flagged regions with strong regional effects"
+    instrument: "Structural investment (health, education, market access, administrative capacity) rather than transfers alone"
+    lead_actor: "Governments, with WAEMU regional funds"
+    indicator: "Regional MRF effects in the mean and variance equations"
+    sdg: [10]

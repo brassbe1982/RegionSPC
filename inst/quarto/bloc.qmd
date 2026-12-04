@@ -1,0 +1,159 @@
+---
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    embed-resources: true
+    fig-format: png
+  docx:
+    toc: true
+    toc-depth: 1
+    fig-format: png
+  pdf:
+    pdf-engine: xelatex
+    toc: true
+    toc-depth: 1
+    geometry: margin=2cm
+    fig-format: png
+    papersize: a4
+params:
+  bundle: ""
+  legacy: ""
+  lang: "en"
+  country: ""
+  region: ""
+  leaflet: false
+---
+
+```{r setup}
+#| include: false
+source("_setup.R")
+```
+
+`r s("bloc_intro", bloc = ctx$bloc, y1 = ctx$y1, y2 = ctx$y2)`
+
+{{< include _partials/_mode_note.qmd >}}
+
+# `r s("h_key_messages")`
+
+```{r key-messages}
+bullets(rpt$.rpt_key_messages(ctx))
+```
+
+# `r s("h_monitoring")`
+
+`r s("monitoring_text", y1 = ctx$y1, y2 = ctx$y2)`
+
+```{r rules}
+bullets(c(s("rule_s1"), s("rule_s2"), s("rule_s3"),
+          if (ctx$calibrated) s("rule_cal"), s("rule_priority")))
+```
+
+# `r s("h_national")`
+
+`r s("national_text", y2 = ctx$y2)`
+
+```{r national-table}
+#| results: asis
+out(rpt$.rpt_tab_national(ctx))
+para(s("marks_legend"))
+```
+
+```{r national-map}
+#| fig-height: 5
+fig(rpt$.rpt_map(ctx, level = "country", profile = ctx$y2))
+```
+
+# `r s("h_maps")`
+
+`r s("maps_text")`
+
+```{r maps}
+#| fig-height: 5.5
+fig(rpt$.rpt_map(ctx, profile = ctx$y2))
+fig(rpt$.rpt_map(ctx, profile = "change"))
+fig(rpt$.rpt_map(ctx, index = ctx$gini, profile = ctx$y2))
+```
+
+```{r leaflet}
+#| eval: !expr isTRUE(params$leaflet)
+rpt$plot_spc_map(B$signals$region, ctx$hc, profile = ctx$y2,
+                 signals = B$signals$region, geometry = B$geometry,
+                 interactive = TRUE)
+```
+
+# `r s("h_charts")`
+
+`r s("charts_text")`
+
+```{r charts}
+#| fig-width: 11
+#| fig-height: 5.5
+fig(rpt$.rpt_chart(ctx, profile = ctx$y2))
+fig(rpt$.rpt_chart(ctx, profile = "change"))
+```
+
+# `r s("h_register")`
+
+```{r register}
+#| results: asis
+if (has("register")) {
+  para(s("register_text", top_n = B$meta$settings$top_n,
+         n = nrow(B$register$rule),
+         p3 = sum(B$register$rule$priority == 3)))
+  out(rpt$.rpt_tab_register(ctx, "rule"))
+  if (!is.null(B$register$calibrated)) {
+    heading(2, s("h_register_cal"))
+    para(s("register_cal_text", n = nrow(B$register$calibrated)))
+    out(rpt$.rpt_tab_register(ctx, "calibrated"))
+  }
+} else para(s("none_available"))
+```
+
+# `r s("h_tests")`
+
+```{r tests}
+#| results: asis
+if (has("tests")) {
+  para(s("tests_text"))
+  out(rpt$.rpt_tab_anova(ctx))
+} else para(s("none_available"))
+```
+
+```{r phase2}
+#| results: asis
+#| fig-height: 5.5
+if (has("mplpms")) {
+  heading(1, s("h_phase2"))
+  para(s("phase2_text"))
+  out(rpt$.rpt_tab_mplpms(ctx))
+  fig(rpt$.rpt_tau_map(ctx))
+}
+if (has("link")) {
+  heading(1, s("h_link"))
+  para(s("link_text"))
+  out(rpt$.rpt_tab_link(ctx))
+  cat(bullets(c(s("reading_structural_def"), s("reading_compositional_def"),
+            s("reading_higher_def"))))
+}
+```
+
+```{r policy}
+#| results: asis
+if (has("policy")) {
+  heading(1, s("h_policy"))
+  para(s("policy_text"))
+  if (!is.null(B$policy$units) &&
+      any(!is.na(as.data.frame(unclass(B$policy$units))$region))) {
+    heading(2, s("h_policy_regions"))
+    out(rpt$.rpt_tab_policy(ctx))
+  }
+  heading(2, s("h_policy_bloc"))
+  para(s("policy_bloc_text"))
+  out(rpt$.rpt_tab_policy(ctx, bloc = TRUE))
+}
+```
+
+{{< include _partials/_caveats.qmd >}}
+
+{{< include _partials/_about.qmd >}}

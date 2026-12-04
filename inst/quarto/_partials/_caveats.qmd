@@ -1,0 +1,7 @@
+# `r s("h_caveats")`
+
+`r s("caveats_intro")`
+
+```{r caveats}
+bullets(rpt$.rpt_caveats(ctx))
+```

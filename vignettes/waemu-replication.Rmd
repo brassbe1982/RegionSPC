@@ -1,0 +1,220 @@
+---
+title: "Reproducing the WAEMU study: published and corrected results"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Reproducing the WAEMU study: published and corrected results}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, dpi = 72, out.width = "100%")
+```
+
+RegionSPC is the companion software of *Application of Advanced Statistical
+Process Control methodologies to Regional Consumption Process Monitoring:
+Evidence from the WAEMU bloc* (Niankara, manuscript under review). The study
+uses the EHCVM surveys of 2018/19 and 2021/22: 119,189 households in the 103
+regions of the eight WAEMU countries.
+
+The package has two modes.
+
+* `legacy = TRUE` repeats the published computation step by step. It
+  reproduces the 18 published index columns to within 2e-11, the ANOVA F
+  values and Tukey contrasts, and the AIC, BIC and Kendall's tau of the
+  Gaussian row of Table 7.
+* The default, corrected mode fixes the issues found while turning the
+  analysis script into a package (findings A1 to A10 below) and recomputes
+  everything.
+
+The EHCVM microdata are distributed by the World Bank Microdata Library and
+cannot be redistributed, so **this vignette does not run any step on
+microdata**: that code is shown with `eval = FALSE`. The results shown come
+from two results bundles that ship with the package. They hold aggregates
+only (regional and national indices, signals, register, tests and a Phase II
+extract) and were produced by the code below.
+
+```{r setup}
+library(RegionSPC)
+```
+
+## 1. From your own copy of the data
+
+The published analysis worked from one RData file,
+`WAEMUDatPanl_comb_1821.RData`. `import_legacy_rdata()` reads it, drops the
+polygon that every household row carries (finding A5: 2.1 GB on disk, 4.9 MB
+without it) and returns a profile plus the legacy region table.
+
+```{r import, eval = FALSE}
+imp <- import_legacy_rdata("path/to/WAEMUDatPanl_comb_1821.RData")
+p <- imp$profile          # 119,189 households, legacy column layout
+```
+
+Raw EHCVM welfare files (csv, dta or sav) enter through
+`read_ehcvm_welfare()` and `harmonise_profiles()` instead.
+
+### Phase I in both modes
+
+```{r phase1, eval = FALSE}
+legacy    <- spc_indices(p, by = "region", legacy = TRUE)
+corrected <- spc_indices(p, by = "region")      # weights, own lines, SEs
+sig_l <- spc_signals(legacy)
+sig_c <- spc_signals(corrected)
+spc_register(sig_l, top_n = 5)   # Table 9 as published
+spc_register(sig_c, top_n = 5)   # the corrected register
+spc_anova(legacy, "watts")       # the published F tests and Tukey HSD
+```
+
+### The welfare measure and the official-measure robustness check
+
+Both modes use the welfare measure of the article, nominal consumption per
+capita (`dtot / hhsize`); the corrected mode changes the weights, the
+poverty lines and the formulas, not the welfare concept. The official
+poverty lines (`zref`) were built for the World Bank's real per-capita
+aggregate `pcexp`, so the corrected nominal headcounts are a few points
+above the official rates. The official measure stays available, and with
+person weights it reproduces the official national headcount rates of the
+EHCVM (for example 38.5% in Benin and 41.4% in Burkina Faso in 2018). Run it
+as the official-measure robustness check:
+
+```{r pcexp, eval = FALSE}
+spc_indices(welfare_measure(p, concept = "pcexp", name = "real_pc"), by = "country", welfare = "real_pc")
+```
+
+The errata report (its Section 7.6) lists which conclusions depend on this
+choice; for example, with `pcexp` no national headcount change between the
+two profiles is significant.
+
+### Phase II in both modes
+
+The full-data copula fits are long (about 20 minutes for the legacy fit and
+two to five hours for each corrected fit, see `vignette("phase2-mplpms")`).
+`fit_cache()` stores a fit so that it runs once.
+
+```{r phase2, eval = FALSE}
+fit_l <- fit_cache("mplpms_legacy.rds", mplpms(p, legacy = TRUE))
+fit_c <- fit_cache("mplpms_corrected.rds", mplpms(p))
+mplpms_table(list(legacy = fit_l, corrected = fit_c))
+```
+
+### Bundles and the errata data
+
+```{r bundles, eval = FALSE}
+bl <- run_monitoring(bloc_waemu(), p, legacy = TRUE, mplpms_fit = fit_l)
+bc <- run_monitoring(bloc_waemu(), p, mplpms_fit = fit_c)
+save_bundle(bl, "waemu_bundle_legacy.rds")
+save_bundle(bc, "waemu_bundle_corrected.rds")
+er <- compare_legacy(bl, bc)
+render_report(bc, "errata", legacy_bundle = bl, format = "html")
+```
+
+## 2. The stored WAEMU results
+
+The two bundles produced by this code ship in `inst/extdata`.
+
+```{r read}
+bl <- read_bundle(system.file("extdata", "waemu_bundle_legacy.rds",
+                              package = "RegionSPC"))
+bc <- read_bundle(system.file("extdata", "waemu_bundle_corrected.rds",
+                              package = "RegionSPC"))
+bl
+bc
+```
+
+### National poverty, published and corrected
+
+The published national headcount (the column the paper labels "Foster
+α = 1", see A2) against the corrected headcount ratio:
+
+```{r national}
+nl <- as.data.frame(bl$indices$country)
+nc <- as.data.frame(bc$indices$country)
+nat <- data.frame(country = nl$country,
+                  published_2018 = nl$foster1_2018,
+                  published_2021 = nl$foster1_2021,
+                  corrected_2018 = nc$fgt0_2018[match(nl$country, nc$country)],
+                  corrected_2021 = nc$fgt0_2021[match(nl$country, nc$country)],
+                  corrected_se_2021 =
+                    nc$fgt0_se_2021[match(nl$country, nc$country)])
+knitr::kable(nat, digits = 3)
+```
+
+### What changes
+
+`compare_legacy()` diffs every index, growth rate, signal, register entry
+and cross-national test of the two bundles.
+
+```{r errata}
+er <- compare_legacy(bl, bc)
+er
+er$anova
+```
+
+### The register
+
+```{r register}
+bc$register$rule
+plot_spc_map(bc$signals$region, "fgt0", profile = 2021,
+             signals = bc$signals$region, geometry = bc$geometry)
+```
+
+### Phase II
+
+```{r table7}
+rbind(published = bl$mplpms$table, corrected = bc$mplpms$table)[
+  , c("copula", "AIC", "BIC", "theta", "tau", "tau_lower", "tau_upper",
+      "regular")]
+plot(bc, "mplpms", param = "tau")
+```
+
+```{r table7-ratios, include = FALSE}
+t7l <- bl$mplpms$table
+t7c <- bc$mplpms$table
+aic_ratio <- t7l$AIC / t7c$AIC
+ci_ratio <- (t7c$tau_upper - t7c$tau_lower) / (t7l$tau_upper - t7l$tau_lower)
+```
+
+The AIC of the published fit is inflated about
+`r round(aic_ratio)`-fold because the expansion weights, whose mean is
+about 375, were used as frequency weights (A6); Kendall's tau hardly
+moves, but its interval widens about `r round(ci_ratio)`-fold here, the
+order of the factor of about 19 (the square root of 375) that the weights
+imply (the interval
+is simulated from the posterior, so the ratio varies a little from run to
+run). The bundled extracts carry the regional totals of
+`mplpms_regional()` (country random effect + MRF effect, and the
+within-country contrast), so maps of spatial effects from these bundles show
+the identified regional total by default; `effect = "mrf"` maps the raw MRF
+component instead.
+
+```{r phase2-total}
+plot(bc, "mplpms", param = "effect_mu1")                  # regional total
+plot(bc, "mplpms", param = "effect_mu1", effect = "within")
+```
+
+## 3. The audit findings
+
+The findings below are documented in full, with every changed number,
+figure and table, in the errata report (`01_Papers/Errata/` of the project
+repository, rendered by `render_report(type = "errata")`).
+
+| # | Finding | Main consequence |
+|---|---|---|
+| A1 | Burkina Faso's poverty line was used for every country | poverty levels and trends change; with each country's own line the national headcount falls in 6 of 8 countries (significantly in 3) instead of rising everywhere |
+| A2 | `ineq::Foster(parameter = p)` uses exponent p − 1, so the Foster columns are mislabelled | the "severity" column is the headcount ratio; the "incidence" column is not a poverty measure |
+| A3 | Indices are unweighted and per household | levels describe the sample, not the population |
+| A4 | Growth uses the midpoint formula, not the one stated in Table 4 | small changes, except a +200% ceiling from a zero base (Kidal, Dakar) |
+| A5 | Every household row stores a region polygon | file size only |
+| A6 | Expansion weights used as frequency weights in the copula regression | AIC/BIC about 375 times too large; intervals about 19 times too narrow |
+| A7 | Positional factor recodes mislabel three variables (diploma, institutional sector, socio-professional category) | the CEPE and BAC labels are swapped, which reverses the education message |
+| A8 | Small items (a hard-coded line, one sample size in the text) | negligible numerically |
+| A9 | The legacy polygon list is named in GADM file order, so the MRF graph links the wrong regions | MRF component maps need redrawing; regional totals are robust |
+| A10 | The text describes a country-of-origin random effect that the published code does not contain | Table 6, Figure 21 and the coefficient percentages of Section 3.3 |
+
+Several of the article's contributions survive the corrections (the
+framework itself, the positive dependence between food and non-food
+spending, the cross-country inequality differences of 2021), and the package
+provides the
+calibrated rules, design-based intervals and region-level tests that the
+article lists as further work (`vignette("limitations")`).

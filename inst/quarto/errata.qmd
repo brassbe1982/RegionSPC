@@ -1,0 +1,151 @@
+---
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    embed-resources: true
+    fig-format: png
+  docx:
+    toc: true
+    toc-depth: 1
+    fig-format: png
+  pdf:
+    pdf-engine: xelatex
+    toc: true
+    toc-depth: 1
+    geometry: margin=2cm
+    fig-format: png
+    papersize: a4
+params:
+  bundle: ""
+  legacy: ""
+  lang: "en"
+  country: ""
+  region: ""
+  leaflet: false
+---
+
+```{r setup}
+#| include: false
+source("_setup.R")
+er <- rpt$.rpt_errata(ctx)
+```
+
+`r s("errata_intro", bloc = ctx$bloc, y1 = ctx$y1, y2 = ctx$y2)`
+
+# `r s("h_err_sources")`
+
+`r s("err_sources_text")`
+
+```{r audit}
+bullets(unlist(ctx$S$audit))
+```
+
+# `r s("h_err_summary")`
+
+```{r summary}
+#| results: asis
+out(rpt$.rpt_tab_errata_summary(ctx, er))
+para(s("err_summary_text", dropped = paste(er$dropped, collapse = ", ")))
+```
+
+# `r s("h_err_national")`
+
+`r s("err_national_text")`
+
+```{r national}
+#| results: asis
+for (i in intersect(c("fgt0", "watts", "sen", "gini", "atkinson"),
+                    unique(er$indices$index))) {
+  heading(2, rpt$.ilab(ctx, i))
+  out(rpt$.rpt_tab_errata_national(ctx, er, i))
+}
+```
+
+# `r s("h_err_regional")`
+
+`r s("err_regional_text")`
+
+```{r regional}
+#| results: asis
+out(rpt$.rpt_tab_errata_regional(ctx, er))
+```
+
+```{r scatter}
+#| fig-height: 5
+#| fig-width: 6.5
+fig(rpt$.rpt_errata_scatter(ctx, er, as.character(ctx$y2)))
+```
+
+# `r s("h_err_register")`
+
+```{r register}
+#| results: asis
+if (!is.null(er$register)) {
+  tb <- table(factor(er$register$status, c("kept", "dropped", "added")))
+  para(s("err_register_text", kept = tb[["kept"]], dropped = tb[["dropped"]],
+         added = tb[["added"]],
+         n_legacy = sum(er$register$in_legacy),
+         n_corrected = sum(er$register$in_corrected)))
+  for (st in c("kept", "dropped", "added")) {
+    heading(2, s(paste0("h_err_", st)))
+    out(rpt$.rpt_tab_errata_register(ctx, er, st))
+  }
+} else para(s("none_available"))
+```
+
+# `r s("h_err_tests")`
+
+```{r tests}
+#| results: asis
+if (!is.null(er$anova)) {
+  para(s("err_tests_text", changed = sum(er$anova$changed),
+         n = nrow(er$anova)))
+  out(rpt$.rpt_tab_errata_anova(ctx, er))
+} else para(s("none_available"))
+```
+
+```{r phase2}
+#| results: asis
+if (!is.null(er$mplpms)) {
+  heading(1, s("h_err_phase2"))
+  para(s("err_phase2_text"))
+  out(rpt$.rpt_tab_errata_mplpms(ctx, er))
+}
+if (!is.null(er$link)) {
+  l <- er$link
+  para(s("err_link_text", n = nrow(l),
+         same = sum(l$reading_legacy %in% l$reading_corrected &
+                      !is.na(l$reading_legacy) &
+                      l$reading_legacy == l$reading_corrected,
+                    na.rm = TRUE)))
+}
+```
+
+# `r s("h_err_implications")`
+
+```{r implications}
+rv <- er$indices
+rv <- rv[rv$level == "country" & rv$year == "growth" & rv$sign_change %in% TRUE, ]
+bullets(c(
+  s("err_impl_levels"),
+  if (nrow(rv)) s("err_impl_reversals", list = paste0(
+    rpt$.cname(ctx, rv$country), " (", rpt$.ilab(ctx, rv$index), ")")) else
+    s("err_impl_no_reversals"),
+  if (!is.null(er$register)) s("err_impl_register",
+    kept = sum(er$register$status == "kept"),
+    n_legacy = sum(er$register$in_legacy)),
+  if (!is.null(er$anova)) s("err_impl_tests", changed = sum(er$anova$changed)),
+  s("err_impl_conclusion")))
+```
+
+# `r s("h_err_annex")`
+
+`r s("err_annex_text")`
+
+```{r annex}
+#| results: asis
+out(rpt$.rpt_tab_errata_annex(ctx, er))
+```
+
+{{< include _partials/_about.qmd >}}

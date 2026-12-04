@@ -1,0 +1,119 @@
+RegionSPC: copyright and licence notices for third-party data
+=============================================================
+
+The R code of RegionSPC is (c) 2026 Ibrahim Niankara and is released under
+the MIT licence (see the LICENSE file). The bundled data set `waemu_regions`
+(data/waemu_regions.rda) contains boundary data from the third parties listed
+below, which keep their copyright and licences. The MIT licence of the
+package does not apply to these data.
+
+waemu_regions is built by data-raw/waemu_regions_open.R (in the source
+repository) from the layers listed below. Each source feature was matched to
+one of the 103 WAEMU monitoring regions through an explicit name table,
+features were dissolved by region, gaps and overlaps along borders between
+countries were removed (morphological closing of the outline and mapshaper's
+-clean), and the polygons were simplified with rmapshaper::ms_simplify(keep =
+0.25, keep_shapes = TRUE). The region names and identifiers are those of the
+legacy analysis and of `waemu_crosswalk`.
+
+
+1. geoBoundaries (gbOpen release)
+---------------------------------
+
+Runfola, D., Anderson, A., Baier, H., et al. (2020). geoBoundaries: A global
+database of political administrative boundaries. PLOS ONE 15(4): e0231866.
+https://doi.org/10.1371/journal.pone.0231866
+https://www.geoboundaries.org
+
+Simplified gbOpen layers, snapshot
+1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc:
+
+  Country         Level  boundaryID          Year  Licence                    Original source
+  Benin           ADM1   BEN-ADM1-11314189   2012  Public domain              geoBoundaries, Wikimedia Commons
+  Burkina Faso    ADM1   BFA-ADM1-92566538   2017  CC BY 4.0                  World Bank
+  Cote d'Ivoire   ADM2   CIV-ADM2-98640826   2016  CC BY 4.0                  World Bank
+  Guinea-Bissau   ADM1   GNB-ADM1-76643164   2017  ODbL 1.0                   OpenStreetMap, Wambacher
+  Mali            ADM1   MLI-ADM1-92416918   2021  CC BY 4.0                  DNCT (Direction Nationale des
+                                                                              Collectivites Territoriales),
+                                                                              UN OCHA Mali
+  Senegal         ADM1   SEN-ADM1-71046170   2019  CC BY 3.0 IGO              Government of Senegal, OCHA ROWCA
+  Togo            ADM1   TGO-ADM1-44829518   2017  ODbL 1.0                   OpenStreetMap, Wambacher
+
+Attribution:
+  "Boundaries of Burkina Faso, Cote d'Ivoire and Mali: geoBoundaries
+  (Runfola et al. 2020), from the World Bank, DNCT and UN OCHA Mali,
+  licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)."
+  "Boundaries of Senegal: geoBoundaries (Runfola et al. 2020), from the
+  Government of Senegal and OCHA ROWCA, licensed under CC BY 3.0 IGO
+  (https://creativecommons.org/licenses/by/3.0/igo/)."
+  "Boundaries of Benin: geoBoundaries (Runfola et al. 2020), public domain."
+  The polygons were modified (dissolved, cleaned and simplified) as
+  described above.
+
+OpenStreetMap data (Guinea-Bissau and Togo):
+  Contains information from OpenStreetMap, (c) OpenStreetMap contributors,
+  which is made available here under the Open Database License (ODbL) 1.0,
+  https://opendatacommons.org/licenses/odbl/1-0/ ; see
+  https://www.openstreetmap.org/copyright . The OpenStreetMap boundaries
+  were prepared for geoBoundaries by Wambacher (OSM Boundaries).
+
+  Share-alike: waemu_regions is an adapted database of these ODbL data.
+  waemu_regions as a whole is therefore made available under the ODbL 1.0
+  (the other sources permit this, with the attributions in this file). If
+  you publicly use waemu_regions or a database adapted from it, you must
+  keep this attribution, offer the adapted database under the ODbL 1.0 and
+  keep it open. Maps and figures produced from it are Produced Works under
+  the ODbL and need only the attribution "(c) OpenStreetMap contributors"
+  for the Guinea-Bissau and Togo boundaries.
+
+  The geoBoundaries Niger layer (NER-ADM1-87150794, ODbL 1.0, IPUMS DHS)
+  was downloaded but is NOT used, because it merges Tahoua with Agadez and
+  Zinder with Diffa.
+
+
+2. Natural Earth (Niger)
+------------------------
+
+Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
+
+Natural Earth 1:10m Cultural Vectors, Admin 1 - States, Provinces
+(ne_10m_admin_1_states_provinces), the 8 first-level regions of Niger.
+Natural Earth data are in the public domain
+(https://www.naturalearthdata.com/about/terms-of-use/); no permission is
+needed, and the credit above is given as requested.
+
+
+3. Data not distributed: GADM
+-----------------------------
+
+The published analysis used GADM 3.6 boundaries (https://gadm.org), whose
+licence allows non-commercial use but forbids redistribution. No GADM
+geometry is distributed with RegionSPC. Users who hold the legacy analysis
+data can rebuild the exact published layer with
+bloc_geometry(polys = WAEMU.polys, source = "legacy_polys").
+
+Two items in the package are derived from the legacy analysis, which used
+GADM, but contain no GADM geometry:
+
+  * the names of the monitoring regions (region and admin1 columns of
+    waemu_crosswalk and waemu_regions), which follow the GADM 3.6 spelling
+    used in the legacy analysis; place names are facts and carry no GADM
+    data;
+  * R/mplpms_legacy_graph.R stores `.waemu_legacy_nb`, the neighbour graph
+    (a list of region index pairs, no coordinates) that mgcv computed from
+    the legacy WAEMU.polys list. It is kept only to reproduce the published
+    MPLPMS fit (mplpms(legacy = TRUE)); it is a graph of 231 links, not a
+    geometry, and cannot be turned back into boundaries.
+
+
+4. Example results bundles (inst/extdata)
+-----------------------------------------
+
+inst/extdata/waemu_bundle_corrected.rds and waemu_bundle_legacy.rds are
+results bundles of the WAEMU study (spc_bundle objects). They hold
+aggregates only (regional and national indices, signals, register, tests
+and a Phase II extract), computed from the EHCVM 2018/19 and 2021/22
+surveys; no household records are included. Their `geometry` element (and
+the geometry stored in their Phase II extract) is a copy of waemu_regions
+and is covered by sections 1 and 2 above: ODbL 1.0 as a whole, with the
+attributions given there.

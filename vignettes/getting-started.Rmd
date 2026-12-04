@@ -1,0 +1,188 @@
+---
+title: "Getting started with RegionSPC"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with RegionSPC}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, dpi = 72, out.width = "100%")
+```
+
+RegionSPC monitors household consumption, poverty and inequality across the
+regions of a regional bloc with statistical process control. This vignette
+runs the whole Phase I workflow on the simulated households that ship with
+the package:
+
+> profile → indices → signals → register → maps → bundle → report.
+
+Everything runs in a few seconds. No survey microdata ship with the package;
+see `vignette("waemu-replication")` for the real EHCVM data and
+`vignette("phase2-mplpms")` for the Phase II copula model.
+
+```{r setup}
+library(RegionSPC)
+```
+
+## 1. A household profile
+
+A *profile* is a household table in a standard layout: country, region,
+year, survey weight, cluster and stratum, food and non-food consumption,
+household size and poverty line. `waemu_synthetic` has the column layout of
+the EHCVM welfare files for Burkina Faso, Côte d'Ivoire and Togo in 2018 and
+2021, but its values are simulated.
+
+```{r profile}
+p <- harmonise_profiles(read_ehcvm_welfare_df(waemu_synthetic))
+dim(p)
+head(p[, c("country", "region", "region_id", "year", "weight", "food",
+           "nonfood", "hhsize", "poverty_line")])
+```
+
+`harmonise_profiles()` matches the regions to the bloc specification
+(`bloc_waemu()`), builds the strata from country, survey region and milieu,
+and checks the poverty lines against the specification. Data from any other
+source enter through `as_profile()` (see `vignette("new-bloc")`), and a
+fully simulated bloc with known shifts comes from `simulate_bloc()`.
+
+## 2. Phase I indices
+
+`spc_indices()` computes the indices by region (or country, or any
+grouping) for every profile. The defaults are the corrected ones: survey
+weights times household size (person-level indices), each country's own
+poverty line, standard FGT labels and design-based standard errors with
+t-quantiles on the design degrees of freedom.
+
+```{r indices}
+tab <- spc_indices(p, by = "region",
+                   indices = c("gini", "atkinson", "watts", "fgt0", "fgt1"))
+tab
+head(as.data.frame(tab)[, c("country", "region", "gini_2018", "gini_2021",
+                            "fgt0_2018", "fgt0_2021", "fgt0_change")])
+```
+
+The welfare measure is the one of the article, nominal consumption per
+capita (`total / hhsize`), in both modes. The official EHCVM poverty lines
+were built for the World Bank's real per-capita aggregate `pcexp`, so the
+nominal headcounts are not the official poverty rates. The official measure
+stays available as a robustness check; with person weights it reproduces the
+official national headcount rates:
+
+```{r pcexp}
+spc_indices(welfare_measure(p, concept = "pcexp", name = "real_pc"), by = "country", welfare = "real_pc", indices = "fgt0")
+```
+
+`legacy = TRUE` reproduces the published computation instead (unweighted,
+per household, Burkina Faso's line for every country, the `ineq::Foster`
+exponents and midpoint growth); it exists to replicate the paper, not for new
+analyses.
+
+## 3. Signals
+
+The signalling rules of the companion article compare each region with the
+bloc-wide centre line (S2: level above the centre line) and with its own
+previous value (S3: rising). `spc_signals()` applies them and, by default,
+adds their calibrated versions (`S2cal`, `S3cal`): one-sided tests against
+the centre line and the previous value with the design-based standard
+errors and a Benjamini-Hochberg adjustment across regions.
+
+```{r signals}
+sig <- spc_signals(tab)
+sig
+s <- as.data.frame(sig)
+head(s[s$index == "fgt0", c("region", "S2_2021", "S3", "S2cal_2021",
+                            "S3cal", "priority")])
+```
+
+The rule flags have no false-alarm control: in the Monte Carlo study shipped
+in `inst/montecarlo/`, rules S2 and S3 flag about half of the regions of a
+bloc that is entirely in control. The calibrated flags keep the false-alarm
+rate near its nominal level (see `vignette("limitations")`).
+
+## 4. The register of flagged regions
+
+`spc_register()` turns the signals into the register of Table 9 of the
+article: the top regions of each chart, the rules they meet and a priority
+score (3 when a region is both high and rising on a poverty index).
+
+```{r register}
+reg <- spc_register(sig, top_n = 3)
+reg
+plot_register(reg)
+```
+
+## 5. Maps and charts
+
+Maps join the indices to the bundled open-licence region layer
+(`waemu_regions`, see `inst/COPYRIGHTS`). Regions that meet S2 or S3 are
+outlined.
+
+```{r maps}
+plot_spc_map(tab, "fgt0", profile = 2021, signals = TRUE)
+plot_spc_map(tab, "gini", profile = "change", signals = TRUE)
+```
+
+A control chart shows each region against the centre line, and a funnel
+plot against limits that widen as the effective sample size falls.
+
+```{r charts}
+plot_control_chart(sig, "fgt0", 2021)
+plot_funnel(tab, "fgt0", 2021)
+```
+
+`plot_spc_map(..., interactive = TRUE)` draws the same maps with 'leaflet'.
+
+## 6. A results bundle
+
+`run_monitoring()` runs the steps above (and, when given, the ANOVA tests,
+a stored Phase II extract, the Phase I–Phase II link and the policy map) and
+collects everything in one `spc_bundle`. The bundle holds aggregates only,
+so it can be shared when the microdata cannot.
+
+```{r bundle}
+b <- run_monitoring(bloc_waemu(), p,
+                    steps = c("indices", "signals", "register", "anova"),
+                    indices = c("gini", "watts", "fgt0", "fgt1"))
+b
+summary(b)
+plot(b, "map", index = "fgt0")
+```
+
+Bundles are saved and read back with `save_bundle()` and `read_bundle()`;
+`compare_legacy()` diffs a legacy and a corrected bundle (the data of the
+errata report).
+
+```{r save}
+f <- file.path(tempdir(), "bundle.rds")
+save_bundle(b, f)
+identical(read_bundle(f)$indices, b$indices)
+```
+
+## 7. Reports
+
+`render_report()` renders one of five 'Quarto' templates from a bundle: a
+bloc report, a national report, a regional brief, the errata report and a
+technical appendix, in English or French, as html, docx or pdf. It needs the
+Quarto command-line tool, so it is not run here.
+
+```{r report, eval = FALSE}
+render_report(b, "bloc", lang = "en", format = "html",
+              output_dir = tempdir())
+render_report(b, "regional_brief", lang = "fr", format = "docx",
+              output_dir = tempdir(),
+              params = list(country = "BFA", region = "Sahel"))
+```
+
+The same bundles drive the Shiny platform, RegionSPCapp.
+
+## Where next
+
+* `vignette("waemu-replication")`: reproducing the published results and the
+  corrected ones from your own copy of the EHCVM data.
+* `vignette("new-bloc")`: another regional bloc.
+* `vignette("limitations")`: the functions that address the limitations of
+  the article, with the Monte Carlo summary.
+* `vignette("phase2-mplpms")`: the Phase II copula regression.

@@ -1,0 +1,88 @@
+---
+format:
+  html:
+    toc: false
+    embed-resources: true
+    fig-format: png
+  docx:
+    toc: false
+    fig-format: png
+  pdf:
+    pdf-engine: xelatex
+    toc: false
+    geometry: margin=1.6cm
+    fontsize: 10pt
+    fig-format: png
+    papersize: a4
+params:
+  bundle: ""
+  legacy: ""
+  lang: "en"
+  country: ""
+  region: ""
+  leaflet: false
+---
+
+```{r setup}
+#| include: false
+source("_setup.R")
+```
+
+`r s("brief_intro", region = ctx$region, country = rpt$.cname(ctx, ctx$country), bloc = ctx$bloc, y1 = ctx$y1, y2 = ctx$y2)`
+
+## `r s("h_brief_signals")`
+
+```{r messages}
+bullets(rpt$.rpt_brief_messages(ctx))
+```
+
+```{r indices}
+#| results: asis
+out(rpt$.rpt_tab_region_indices(ctx))
+para(s("marks_legend"))
+```
+
+```{r map}
+#| fig-height: 3.4
+#| fig-width: 7
+fig(rpt$.rpt_map(ctx, profile = ctx$y2, country = ctx$country,
+                 highlight = ctx$region))
+```
+
+```{r phase2}
+#| results: asis
+if (has("mplpms")) {
+  heading(2, s("h_brief_phase2"))
+  e <- rpt$.rpt_tab_region_effects(ctx)
+  if (is.null(e)) para(s("none_available")) else {
+    para(s("brief_phase2_text"))
+    out(e)
+    l <- as.data.frame(B$link)
+    l <- l[l$country == ctx$country & l$region == ctx$region, ]
+    if (nrow(l)) {
+      para(s("brief_reading", reading = rpt$.rpt_reading(ctx, l$reading),
+             tau = rpt$.num(ctx, l$tau, 3), q = l$tau_quartile))
+    } else para(s("brief_not_linked"))
+  }
+}
+```
+
+```{r policy}
+#| results: asis
+if (has("policy")) {
+  heading(2, s("h_brief_policy"))
+  d <- rpt$.rpt_tab_policy(ctx, country = ctx$country, region = ctx$region)
+  if (is.null(d)) para(s("brief_no_policy")) else {
+    para(s("brief_policy_text"))
+    out(d)
+  }
+}
+```
+
+## `r s("h_brief_caveats")`
+
+```{r caveats}
+bullets(rpt$.rpt_caveats(ctx, short = TRUE))
+```
+
+`r s("brief_footer", date = substr(B$meta$created, 1, 10), versions = rpt$.rpt_versions(ctx))`

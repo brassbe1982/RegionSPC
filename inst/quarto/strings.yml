@@ -1,0 +1,1545 @@
+# Labels and boilerplate of the RegionSPC reports, in English and French.
+# Placeholders in braces ({y2}, {region}, ...) are filled by the report
+# code. Keys missing in a language fall back to English.
+
+en:
+  na: "n.a."
+  yes_word: "yes"
+  no_word: "no"
+  above: "above"
+  below: "below"
+  growth_word: "change"
+  legacy_word: "legacy"
+  corrected_word: "corrected"
+  countries_word: "countries"
+  regions_word: "regions"
+  none_available: "Not available in this results bundle."
+  bloc_names: {}
+
+  # titles -----------------------------------------------------------------
+  title_bloc: "{bloc}: regional consumption monitoring report"
+  title_national: "{country}: national monitoring report"
+  title_brief: "{region} ({country}): regional monitoring brief"
+  title_errata: "{bloc} monitoring: published against corrected results"
+  title_technical: "{bloc} monitoring: technical appendix"
+  subtitle_corrected: "Corrected computation, profiles {y1} and {y2}"
+  subtitle_legacy: "Legacy (published) computation, profiles {y1} and {y2}"
+  subtitle_errata: "Legacy (published) and corrected computations, profiles {y1} and {y2}"
+  unit_person: "person"
+  unit_household: "household"
+  welfare_nominal_pc: "nominal consumption per person (total/hhsize)"
+
+  # mode notes -------------------------------------------------------------
+  mode_corrected: >-
+    **Corrected computation.** Indices use the survey weights, count persons
+    and apply the poverty line of each country and year, with design-based
+    standard errors. They differ from the published figures; the errata
+    report lists the differences.
+  mode_legacy: >-
+    **Legacy computation.** The figures reproduce the published analysis,
+    including errors identified since then (unweighted indices, the poverty
+    line of Burkina Faso applied to every country, mislabelled Foster
+    columns). Read the errata report before using them.
+
+  # bloc report ------------------------------------------------------------
+  bloc_intro: >-
+    This report summarises the monitoring of household consumption in the
+    regions of {bloc} between the {y1} and {y2} survey profiles. It shows
+    where poverty and inequality indices stand against the common benchmark
+    of the bloc, which regions are flagged by the monitoring rules and,
+    where available, what the conditional (Phase II) model adds. It reports
+    signals; it does not by itself establish their causes.
+  h_key_messages: "Key messages"
+  km_scope: >-
+    {n_regions} regions in {n_countries} countries are monitored between the
+    {y1} and {y2} profiles ({households} households surveyed).
+  km_s2s3: >-
+    {index}: in {y2}, {s2} of the {n_regions} regions are above the centre
+    line of the bloc ({centre}); the index rose between the two profiles in
+    {s3} regions, and {s2s3} regions record both signals.
+  km_calibrated: >-
+    Once sampling error is taken into account (calibrated rules), the number
+    of regions significantly above the centre line falls to {s2c}, and the
+    number with a significant rise to {s3c}.
+  km_register: >-
+    The register lists {n} regions (the top {top_n} of each chart), {p3} of
+    which have priority 3: poverty both above the centre line and rising, on
+    the same index.
+  km_register_cal: >-
+    Under the calibrated rules the register keeps {n} regions, {p3} of them
+    with priority 3.
+  km_anova_some: >-
+    Differences between countries in the regional values are significant at
+    5% for: {list} (out of {n} tests).
+  km_anova_none: >-
+    None of the {n} cross-national tests is significant at 5%: differences
+    between countries are within the dispersion of regions inside each
+    country.
+  km_tau: >-
+    Phase II: conditional on household characteristics, food and non-food
+    spending move together (Kendall's tau = {tau}, 95% interval {lo} to
+    {hi}).
+  km_link: >-
+    Regions of the register ({n}) by Phase II reading: {structural} with a
+    significantly adverse regional effect (lower mean or higher dispersion
+    of spending than comparable households elsewhere: structural reading),
+    {compositional} consistent with the composition of their population,
+    {higher} with spending higher than expected.
+
+  h_monitoring: "How the monitoring works"
+  monitoring_text: >-
+    Monitoring proceeds in two phases. Phase I computes inequality (Gini,
+    Atkinson) and poverty (Watts, Sen, Foster-Greer-Thorbecke) indices for
+    each region and country in the {y1} and {y2} profiles and places them on
+    control charts around a centre line, the unweighted mean of the
+    regional values. Phase II (the MPLPMS copula model) estimates food and
+    non-food spending jointly, conditional on household characteristics,
+    with a spatial effect for each region. The Phase I signals are:
+  rule_s1: >-
+    **S1** (household): consumption per person below the national poverty
+    line, summarised by the headcount ratio.
+  rule_s2: >-
+    **S2** (level): the regional index is above the centre line of the
+    profile.
+  rule_s3: >-
+    **S3** (change): the regional index rose between the two profiles.
+  rule_cal: >-
+    **S2\*** and **S3\*** (calibrated): the same signals, kept only when
+    significant at the 5% level given the design-based standard errors,
+    after a Benjamini-Hochberg correction across regions.
+  rule_priority: >-
+    **Priority**: 3 when S2 (latest profile) and S3 hold on the same poverty
+    index; 2 when they hold on the same inequality index; 1 for any single
+    signal.
+
+  h_national: "Countries"
+  national_text: >-
+    National values of the poverty and inequality indices, against the
+    centre line of the countries in {y2}, with the national signals.
+  marks_legend: >-
+    Signal columns: "rule" = flagged by the rule of the companion article
+    only; "rule + cal." = also flagged by the calibrated rule (significant
+    at 5% after the Benjamini-Hochberg correction); empty = no signal.
+  mark_rule: "rule"
+  mark_both: "rule + cal."
+
+  h_maps: "Regional maps"
+  maps_text: >-
+    The maps show the headcount ratio in the latest profile, its change
+    between the profiles and the Gini index. Outlined regions carry a
+    signal: dashed when only the rule of the article raises it, solid when
+    the calibrated rule confirms it.
+  h_charts: "Control charts"
+  charts_text: >-
+    Control charts place every region against the centre line, with its 95%
+    confidence interval. A point above its red tick is significantly above
+    the centre line (for changes, significantly above 0).
+
+  h_register: "Register of flagged regions"
+  register_text: >-
+    The register (Table 9 of the companion article) is generated from the
+    rules: for every chart (an index in one profile, or its change), the
+    {top_n} flagged regions with the most extreme values enter it. It lists
+    {n} regions, {p3} of them with priority 3.
+  h_register_cal: "Register under the calibrated rules"
+  register_cal_text: >-
+    The same construction applied to the calibrated signals keeps {n}
+    regions: the signals that remain once sampling error is taken into
+    account.
+
+  h_tests: "Differences between countries"
+  tests_text: >-
+    These tests ask whether the regional values (or their changes) differ
+    between countries more than the dispersion within countries allows:
+    one-way ANOVA, as in the companion article, and Welch's test, which does
+    not assume equal variances. A national difference is retained only when
+    it is significant at 5%.
+
+  h_phase2: "Conditional model (Phase II)"
+  phase2_text: >-
+    Phase II models food and non-food spending jointly with a bivariate
+    copula regression (MPLPMS): log-normal margins whose mean and dispersion
+    depend on household characteristics, a spatial (Markov random field)
+    effect for each region and a dependence parameter summarised by
+    Kendall's tau. The table describes the fitted model; the map shows the
+    regional average of the fitted dependence.
+  h_link: "Phase I signals and Phase II effects, region by region (Table 8)"
+  link_text: >-
+    For each region of the register, the table sets the change in the
+    headcount ratio beside the regional effects of the conditional model on
+    food and non-food spending (in % relative to comparable households
+    elsewhere in the bloc) and the regional dependence.
+  reading_structural_def: >-
+    **Structural**: at least one regional effect is significantly adverse:
+    a lower mean or a higher dispersion of spending than for households with
+    the same characteristics elsewhere, a feature specific to the location.
+    The last column lists the significant effects behind the reading (for
+    example mu2- for a lower non-food mean, sigma1+ for a higher food
+    dispersion).
+  reading_compositional_def: >-
+    **Compositional**: no regional effect is significantly adverse; the
+    Phase I signal is consistent with the characteristics of the regional
+    population (education, activity, household structure).
+  reading_higher_def: >-
+    **Higher than expected**: a mean effect is significantly positive and
+    none is adverse.
+
+  h_policy: "Policy map (Table 10)"
+  policy_text: >-
+    The policy map associates each type of signal with candidate
+    instruments, a lead actor and a monitoring indicator. The instruments
+    are options to be appraised with the national authorities in the light
+    of costs, administrative capacity and other information; they are not
+    prescriptions derived from the data.
+  h_policy_regions: "Instruments associated with the flagged regions"
+  h_policy_bloc: "Bloc-level instruments"
+  policy_bloc_text: >-
+    These rules rest on bloc-wide coefficients of the published Phase II
+    model (gaps by education and by sex of the household head). Those
+    coefficients are affected by the recoding errors listed in the errata
+    report and should be checked against the corrected model before use.
+
+  # caveats --------------------------------------------------------------
+  h_caveats: "Caveats"
+  caveats_intro: "The results above should be read with the following limits in mind."
+  cav_profiles: >-
+    The two profiles are independent cross-sections, not a panel of the same
+    households. A change in a regional index combines changes in living
+    conditions, changes in the composition of the sample and sampling error.
+  cav_rules: >-
+    Two sets of rules are reported. The rules of the companion article (S2:
+    above the centre line; S3: any rise) ignore sampling error; in the
+    Monte Carlo study of the package they flag about half of the regions
+    whose situation has not changed. The calibrated rules (S2\*, S3\*) keep a
+    signal only when it is significant at 5% after a Benjamini-Hochberg
+    correction across regions. A signal raised by the rules of the article
+    alone calls for closer examination; it is not, on its own, evidence of a
+    deterioration.
+  cav_rules_uncal: >-
+    The rules of the companion article used here ignore sampling error; in
+    the Monte Carlo study of the package they flag about half of the regions
+    whose situation has not changed. Signals call for closer examination;
+    they are not, on their own, evidence of a deterioration.
+  cav_centre: >-
+    The centre line is the unweighted mean of the regional values: a
+    benchmark internal to the bloc, not a target or a poverty threshold.
+  cav_nominal: >-
+    Consumption is nominal and per person: it is adjusted neither for price
+    differences between regions or over time nor for household composition
+    (adult equivalents).
+  cav_phase2: >-
+    Phase II effects are conditional associations: they show how spending in
+    a region compares with that of households with the same observed
+    characteristics elsewhere. They do not identify causes.
+  cav_policy: >-
+    The instruments come from the policy map of the companion article
+    (Table 10). They are associated with types of signals and are
+    candidates for appraisal with the national authorities; their
+    suitability depends on costs, administrative capacity and information
+    not used here.
+  cav_legacy: >-
+    This report uses the legacy computation, which reproduces the published
+    figures including their known errors (see the errata report). It
+    documents the published analysis and should not be used for decisions.
+  cav_corrected: >-
+    Figures use the corrected computation (survey weights, persons, the
+    poverty line of each country and year); they differ from the published
+    figures, as documented in the errata report.
+  cav_short_profiles: >-
+    Two independent cross-sections, not a panel: a change mixes real change,
+    sample composition and sampling error.
+  cav_short_rules: >-
+    A signal raised by the rules of the article alone calls for examination;
+    the calibrated rules (S2\*, S3\*) account for sampling error.
+  cav_short_phase2: "Phase II effects are conditional associations, not causal effects."
+  cav_short_policy: >-
+    Instruments are candidates for appraisal with the national authorities,
+    not prescriptions.
+
+  # about ----------------------------------------------------------------
+  h_about: "About this report"
+  about_bloc: "Bloc: {bloc}; {n_regions} regions in {n_countries} countries; profiles {y1} and {y2}."
+  about_mode: "Computation: {mode}."
+  about_settings: >-
+    Register: top {top_n} regions per chart; significance level of the
+    calibrated rules: {alpha}; unit: {unit}; welfare measure: {welfare}.
+  about_created: "Results bundle created on {date}."
+  about_versions: "Software: {versions}."
+  about_reference: >-
+    Methods: Niankara et al. (2025), doi:10.1109/GCET68529.2025.11450624, and
+    the companion article on statistical process control of regional
+    consumption in WAEMU (under review). Produced with the R package
+    RegionSPC.
+
+  # national report --------------------------------------------------------
+  national_intro: >-
+    This report covers {country} within the regional monitoring of {bloc}
+    between the {y1} and {y2} profiles: the national indices against the
+    other countries, the position of each region, the signals and, where
+    available, the conditional (Phase II) effects and the instruments
+    associated with them.
+  nat_headcount: >-
+    {country}: the national {index} is {v1} in {y1} and {v2} in {y2},
+    {position} the centre line of the countries in {y2} ({centre}).
+  nat_regions: >-
+    {s2} of its {n} regions are above the regional centre line in {y2}, and
+    the index rose in {s3} of them.
+  nat_register: "Regions of the country in the register of the bloc ({n}): {list}."
+  nat_register_none: "None of its regions is in the register of the bloc."
+  h_nat_indices: "National indices"
+  nat_indices_text: >-
+    National values of all monitored indices, against the centre line of the
+    countries of the bloc in {y2}.
+  h_nat_regions: "Regions"
+  nat_regions_text: >-
+    {index} by region, ordered by its {y2} value. The centre line is that of
+    all regions of the bloc.
+  h_nat_register: "Regions in the register"
+  nat_register_text: "Regions of {country} in the register of the bloc:"
+  nat_register_cal_text: "Under the calibrated rules:"
+
+  # regional brief ---------------------------------------------------------
+  brief_intro: >-
+    Monitoring brief for {region} ({country}), regional monitoring of {bloc},
+    profiles {y1} and {y2}.
+  h_brief_signals: "Indices and signals"
+  brief_level: >-
+    In {y2} the {index} of {region} is {v2}, {position} the centre line of
+    the bloc ({centre}); the region ranks {rank} of {n} (1 = highest).
+  brief_rise: "It was {v1} in {y1} ({growth}): rule S3 (rise) is triggered."
+  brief_fall: "It was {v1} in {y1} ({growth}): rule S3 (rise) is not triggered."
+  brief_cal_yes: "The calibrated rules, which account for sampling error, confirm: {which}."
+  brief_cal_no: >-
+    The calibrated rules, which account for sampling error, do not confirm a
+    signal on this index: the departure is within the margin of sampling
+    error.
+  brief_in_register: "The region is in the register, with priority {priority}."
+  brief_not_in_register: "The region is not in the register."
+  h_brief_phase2: "Conditional effects (Phase II)"
+  brief_phase2_text: >-
+    Regional effects of the conditional model, relative to households with
+    the same characteristics elsewhere in the bloc (mean effects in %):
+  brief_reading: >-
+    Reading: {reading}. Regional dependence between food and non-food
+    spending: tau = {tau} (quartile {q} of the bloc; 4 = strongest).
+  brief_not_linked: >-
+    The region is not in the register, so the joint reading of Table 8 is
+    not computed.
+  h_brief_policy: "Associated instruments"
+  brief_policy_text: >-
+    Instruments that the policy map associates with the signals of this
+    region, to be appraised with the national authorities:
+  brief_no_policy: "No rule of the policy map applies to this region."
+  h_brief_caveats: "Reading notes"
+  brief_footer: "*Produced with RegionSPC from a results bundle created on {date} ({versions}).*"
+
+  # errata report ------------------------------------------------------------
+  errata_intro: >-
+    This report compares the published (legacy) computation of the {bloc}
+    monitoring with the corrected computation, profiles {y1} and {y2}. It
+    lists every Phase I index value, growth rate, signal, register entry and
+    cross-national test that changes, and the Phase II summary when both
+    results are available.
+  h_err_sources: "Sources of the differences"
+  err_sources_text: >-
+    An audit of the published analysis identified the following issues. The
+    corrected computation fixes each of them; the legacy mode of the package
+    reproduces them exactly.
+  audit:
+    - >-
+      **A1, poverty lines.** All poverty indices used the poverty line of
+      Burkina Faso for every country (194,628.8 in 2018 and 247,806 in
+      2021), at regional and national level. The corrected computation uses
+      the line of each country and year.
+    - >-
+      **A2, Foster columns.** The column labelled Foster (alpha = 1) is the
+      headcount ratio, FGT(0); the column labelled Foster (alpha = 0) is not
+      a poverty measure and is dropped.
+    - >-
+      **A3, weights and unit.** The published indices are unweighted and
+      computed per household. The corrected indices use the survey weights
+      and count persons.
+    - >-
+      **A4, growth rates.** Growth used the midpoint formula, whereas the
+      article states 100 (I2 - I1) / I1; the corrected computation uses the
+      stated formula.
+    - >-
+      **A6, Phase II weights.** The copula model used the raw household
+      weights as frequency weights (as if there were about 45 million
+      observations), which inflates the AIC and makes the confidence
+      intervals far too narrow. The corrected model uses normalised weights.
+    - >-
+      **A7, recodes.** Positional recodes swapped labels in three variables;
+      in particular, the primary school certificate (CEPE) and the
+      baccalaureate were exchanged in the diploma variable that enters both
+      Phase II mean equations.
+    - >-
+      **A8, small items.** The 2021 poverty line of Burkina Faso was
+      hardcoded as 247,806 instead of 247,861.5; one sample size quoted in
+      the text does not match the data.
+    - >-
+      **A9, spatial graph.** The region names of the published polygon list
+      follow the file order of the boundary data, not the region index, so
+      the published spatial smoother used scrambled neighbourhoods.
+  h_err_summary: "Summary of changes"
+  err_summary_text: "Legacy columns without a corrected counterpart: {dropped}."
+  err_component:
+    indices: "Index values"
+    growth_rates: "Growth rates"
+    signals: "Signals (unit and index)"
+    register: "Register entries"
+    anova: "Cross-national tests"
+  err_criterion:
+    indices: "relative difference above 0.01%"
+    growth_rates: "direction of change reversed"
+    signals: "an S2 or S3 flag or the priority differs"
+    register: "region enters or leaves the register"
+    anova: "the 5% conclusion differs"
+  h_err_national: "National indices"
+  err_national_text: >-
+    Legacy and corrected national values in each profile, with their growth
+    rates. The last column marks a reversal of the direction of change.
+  h_err_regional: "Regional indices"
+  err_regional_text: >-
+    Medians over regions of the legacy and corrected values in the latest
+    profile, median absolute relative difference, number of regions whose
+    direction of change reverses, and number of regions whose S2 or S3
+    signal changes.
+  fig_err_title: "Regional headcount ratio, {y}: legacy against corrected"
+  fig_err_x: "Legacy value, {y}"
+  fig_err_y: "Corrected value, {y}"
+  h_err_register: "Register of flagged regions (Table 9)"
+  err_register_text: >-
+    Of the {n_legacy} regions of the legacy register, {kept} remain in the
+    corrected register and {dropped} leave it; {added} regions enter it
+    ({n_corrected} regions in the corrected register).
+  h_err_kept: "Regions kept"
+  h_err_dropped: "Regions leaving the register"
+  h_err_added: "Regions entering the register"
+  h_err_tests: "Differences between countries"
+  err_tests_text: "The 5% conclusion changes for {changed} of the {n} tests."
+  h_err_phase2: "Conditional model (Table 7)"
+  err_phase2_text: >-
+    Gaussian copula model, legacy (raw household weights as frequency
+    weights, published recodes) against corrected (normalised weights,
+    dictionary recodes).
+  err_link_text: >-
+    Joint reading of Table 8: {n} regions appear in either link table; the
+    reading is unchanged for {same} of them.
+  h_err_implications: "Implications for the conclusions"
+  err_impl_levels: >-
+    Poverty levels change wherever the poverty line of a country differs
+    from that of Burkina Faso, and with the use of weights and persons; the
+    national tables above give the size of the change.
+  err_impl_reversals: "The direction of change between the two profiles reverses for: {list}."
+  err_impl_no_reversals: "No national direction of change reverses."
+  err_impl_register: >-
+    {kept} of the {n_legacy} regions of the published register remain in
+    the corrected register; regional priorities based on the published
+    register should be revised accordingly.
+  err_impl_tests: "{changed} conclusions of the cross-national tests change at 5%."
+  err_impl_conclusion: >-
+    Conclusions that rest on the published Phase I values, on the published
+    register or on the published Phase II confidence intervals should be
+    checked against the corrected results before use.
+  h_err_annex: "Annex: all regional values"
+  err_annex_text: "L = legacy (published) computation, C = corrected computation. Changes in %."
+
+  # technical appendix -----------------------------------------------------
+  tech_intro: >-
+    This appendix documents the methods behind the {bloc} monitoring
+    reports (profiles {y1} and {y2}): the data, the index definitions, the
+    design-based standard errors, the signalling rules, the Monte Carlo
+    evidence on their behaviour, the Phase II model and the limitations.
+  h_tech_data: "Data and welfare measure"
+  tech_data_text: >-
+    Indices are computed from the household records of each profile. The
+    unit is the {unit} and the welfare measure is {welfare}. The
+    household records are not part of the
+    results bundle, which holds aggregates only.
+  h_tech_households: "Households surveyed"
+  h_tech_lines: "Poverty lines"
+  tech_lines_text: "Poverty lines by country and year ({currency} per person and year)."
+  h_tech_indices: "Index definitions"
+  tech_indices_text: >-
+    With weights w_i, welfare y_i, population N (the sum of the weights),
+    poverty line z and mean welfare mu:
+  tech_indices_notation: >-
+    R_i is the cumulative weight of household i when households are sorted
+    by welfare, T is total weighted welfare, H the headcount ratio, I the
+    income-gap ratio of the poor and G_p the Gini index among the poor. The
+    Atkinson index uses an inequality aversion of 0.5.
+  h_tech_se: "Design-based standard errors"
+  tech_se_text: >-
+    Standard errors follow the survey design: clusters (enumeration areas)
+    nested in strata (country, year, survey region and area of residence),
+    with the survey weights, by linearisation of each index (influence
+    functions), as in the convey package. The table summarises them by
+    index and profile.
+  tech_se_none: "This bundle holds no standard errors (legacy computation)."
+  tech_se_reading: >-
+    A coefficient of variation above 30% marks a regional estimate too
+    imprecise to support a signal on its own; the calibrated rules take this
+    precision into account.
+  h_tech_rules: "Signalling rules"
+  tech_rules_text: >-
+    CL is the centre line of the profile (the unweighted mean over units), s
+    the design-based standard errors and z the standard normal quantile. The
+    variance of the difference between a regional value and the centre line
+    accounts for the estimation of the centre line. The one-sided p-values
+    of the calibrated rules are adjusted by Benjamini-Hochberg across units,
+    separately for each index and profile.
+  tech_rule_register: >-
+    **Register**: for every chart, the units with the most extreme flagged
+    values (top n per chart); one row per unit with its signals and
+    priority.
+  tech_rule_tests: >-
+    **Cross-national tests**: one-way ANOVA with Tukey comparisons (as in
+    the companion article), and Welch's test with Games-Howell comparisons
+    (unequal variances).
+  h_tech_mc: "Monte Carlo evidence"
+  tech_mc_signals_text: >-
+    The Monte Carlo study of the package simulates a bloc of {regions}
+    regions in {countries} countries over {profiles} profiles ({reps}
+    replications), injects known shifts in some regions and applies each
+    rule to every region.
+  h_tech_mc_signals: "Signalling rules (headcount ratio)"
+  tech_mc_signals_reading: >-
+    The false-alarm rate is the share of unchanged regions that are flagged;
+    ARL0 is the average number of profiles before a false alarm. The rules
+    of the companion article flag about half of the unchanged regions; the
+    calibrated and funnel rules keep false alarms rare and still detect
+    shifts of 0.2 to 0.3 log points in mean consumption. A change in the
+    dependence alone is hardly ever detected by the calibrated rules (the
+    high rates of the rules of the article reflect their false alarms), which
+    motivates Phase II.
+  h_tech_mc_indices: "Index estimates and their standard errors"
+  tech_mc_indices_text: >-
+    Repeated samples ({reps} replications) from simulated regions with
+    intra-cluster correlation: bias, ratio of the mean standard error to the
+    empirical standard deviation, and coverage of the 95% interval, by
+    regional sample size.
+  tech_mc_indices_reading: >-
+    Coverage is below the nominal 95% in small regional samples; intervals
+    for small regions should be read as indicative.
+  h_tech_mc_mplpms: "Phase II model"
+  tech_mc_mplpms_text: >-
+    Repeated fits of the copula model on simulated data ({reps}
+    replications): bias, root mean squared error and coverage of the
+    model-based 95% intervals.
+  tech_mc_mplpms_reading: >-
+    Point estimates are close to unbiased, but model-based intervals cover
+    less than 95%; design-based (cluster bootstrap) intervals are preferable
+    for inference.
+  h_tech_phase2: "Phase II model (MPLPMS)"
+  tech_phase2_text: >-
+    Food and non-food spending are modelled jointly by a bivariate copula
+    regression fitted with the GJRM package: log-normal margins and five
+    equations (two means, two dispersions and the dependence), with country
+    random effects and a Markov random field effect over the adjacency graph
+    of the regions. Regional effects compare a region with households of the
+    same characteristics elsewhere in the bloc.
+  tech_formula_text: "Equations of the fitted model:"
+  tech_phase2_none: "No Phase II result in this bundle."
+  h_tech_limitations: "Limitations and how the package addresses them"
+  tech_limitations_text: >-
+    The companion article lists the following limitations (Section 5). Each
+    has a function in the package; the results for the bloc are produced
+    separately, because they need the household records or long model fits.
+  limitations:
+    - >-
+      **Margins (5.2.1)**: log-normal margins may fit poorly in some
+      subgroups; `margin_diagnostics()` and `margin_select_subgroup()` check
+      them by area of residence, sex of the head and the poorest regions.
+    - >-
+      **Endogeneity (5.2.2)**: education and labour-market participation may
+      be endogenous; `endog_check()` fits recursive copula models.
+    - >-
+      **Copula family (5.2.3)**: a single Gaussian copula may hide tail
+      dependence; `local_copula()` selects the family by region and reports
+      the lower-tail dependence.
+    - >-
+      **Spatial graph (5.2.4)**: regional effects depend on the adjacency
+      graph; `adjacency_sensitivity()` compares queen, rook, distance,
+      nearest-neighbour and within-country graphs.
+    - >-
+      **Control limits (5.2.5)**: the rules of the article ignore sampling
+      error; `spc_signals()` adds calibrated flags, and
+      `spc_limits_funnel()` and `spc_limits_sequential()` give funnel,
+      Shewhart, EWMA and CUSUM limits.
+    - >-
+      **Survey design (5.2.6)**: model-based intervals ignore clustering;
+      `design_bootstrap()` refits the model on cluster bootstrap replicates,
+      and `welfare_measure()` supports real (deflated) consumption.
+    - >-
+      **Change in dependence (5.3)**: whether dependence rose more where
+      poverty rose; `dependence_shift()` lets the dependence vary by region
+      and profile.
+  mc_rule:
+    S2: "S2 (rule of the article)"
+    S3: "S3 (rule of the article)"
+    "S2&S3": "S2 and S3 (rules of the article)"
+    "S2*": "S2* (calibrated, BH)"
+    "S3*": "S3* (calibrated, BH)"
+    funnel998: "Funnel limits, 99.8%"
+    shewhart: "Shewhart limits"
+  mc_power:
+    "power_mean_-0.2": "Detection, mean shift -0.2"
+    "power_mean_-0.3": "Detection, mean shift -0.3"
+    "power_dep_+0.35": "Detection, dependence shift +0.35"
+
+  # figures ------------------------------------------------------------------
+  fig_map_level: "{index}, {y}"
+  fig_map_level_sub: "Centre line (mean of the {units}): {centre}. Outlines: S2 signals."
+  fig_map_change: "{index}: change between {y1} and {y2} (%)"
+  fig_map_change_sub: "Red: the index rose; blue: it fell. Outlines: S3 signals."
+  fig_chart_level: "{index}, {y}: control chart"
+  fig_chart_level_sub: "Centre line {centre}; bars: 95% confidence intervals; red ticks: calibrated limit (alpha = {alpha})."
+  fig_chart_level_sub_nose: "Centre line {centre} (no standard errors in this computation)."
+  fig_chart_change: "{index}: change between {y1} and {y2} (%)"
+  fig_chart_change_sub: "Reference 0; bars: 95% confidence intervals; red ticks: calibrated limit (alpha = {alpha})."
+  fig_chart_change_sub_nose: "Reference 0 (no standard errors in this computation)."
+  fig_tau: "Food/non-food dependence by region (Kendall's tau)"
+  fig_tau_sub: "Phase II model: regional average of the fitted dependence"
+  legend_index: "Index"
+  legend_growth: "Change (%)"
+  flag_s2: "S2 signal"
+  flag_s3: "S3 signal"
+  flag_rule: "rule of the article"
+  flag_both: "rule and calibrated"
+  status_none: "no signal"
+  status_rule: "{rule}, rule of the article only"
+  status_both: "{rule} and {rule}* (calibrated)"
+
+  # table columns ------------------------------------------------------------
+  col_country: "Country"
+  col_country_code: "Code"
+  col_region: "Region"
+  col_regions: "Regions"
+  col_index: "Index"
+  col_growth: "Change (%)"
+  col_centre: "Centre line {y}"
+  col_moe: "95% margin {y}"
+  col_priority: "Priority"
+  col_signals: "Signals"
+  col_profile: "Profile"
+  col_sig5: "Significant at 5%"
+  col_hc_growth: "{index}, change (%)"
+  col_food_effect: "Food effect (%)"
+  col_nonfood_effect: "Non-food effect (%)"
+  col_tau: "tau"
+  col_reading: "Reading"
+  col_reading_effects: "Effects behind the reading"
+  col_param: "Parameter"
+  col_effect: "Effect"
+  col_ci95: "95% interval"
+  col_target: "Target"
+  col_instrument: "Instrument"
+  col_lead_actor: "Lead actor"
+  col_indicator: "Monitoring indicator"
+  col_sdg: "SDG"
+  col_trigger: "Signal"
+  col_component: "Component"
+  col_compared: "Compared"
+  col_changed: "Changed"
+  col_criterion: "Criterion"
+  col_reversal: "Direction reversed"
+  col_median_legacy: "Median, legacy {y}"
+  col_median_corrected: "Median, corrected {y}"
+  col_median_absrel: "Median absolute difference {y}"
+  col_reversals: "Regions with reversed change"
+  col_s2_changed: "S2 {y} changed"
+  col_s3_changed: "S3 changed"
+  col_in_calibrated: "In calibrated register"
+  col_conclusion: "Conclusion changes"
+  col_mode: "Computation"
+  col_regular: "Regular fit"
+  col_median_se: "Median SE"
+  col_median_cv: "Median CV"
+  col_cv30: "Units with CV > 30%"
+  col_rule: "Rule"
+  col_far: "False-alarm rate"
+  col_mc_n: "Households per region"
+  col_abs_bias: "Absolute relative bias"
+  col_se_ratio: "SE ratio"
+  col_coverage: "Coverage of the 95% interval"
+  col_scenario: "Scenario"
+  col_true: "True value"
+  col_bias: "Bias"
+  col_quantity: "Quantity"
+  col_value: "Value"
+
+  # labels -------------------------------------------------------------------
+  index:
+    atkinson: "Atkinson"
+    gini: "Gini"
+    ge0: "GE(0) (mean log deviation)"
+    ge1: "Theil (GE(1))"
+    ge2: "GE(2)"
+    watts: "Watts"
+    sen: "Sen"
+    sst: "Sen-Shorrocks-Thon"
+    fgt0: "FGT(0) headcount"
+    fgt1: "FGT(1) poverty gap"
+    fgt2: "FGT(2) severity"
+    foster0: "Foster (alpha = 0)"
+    foster1: "Foster (alpha = 1)"
+    Atkinson: "Atkinson"
+    Gini: "Gini"
+  country:
+    BEN: "Benin"
+    BFA: "Burkina Faso"
+    CIV: "Côte d'Ivoire"
+    GNB: "Guinea-Bissau"
+    MLI: "Mali"
+    NER: "Niger"
+    SEN: "Senegal"
+    TGO: "Togo"
+  reading:
+    structural: "structural"
+    compositional: "compositional"
+    higher-than-expected: "higher than expected"
+  param:
+    mu1: "Food spending, mean (%)"
+    mu2: "Non-food spending, mean (%)"
+    sigma1: "Food spending, dispersion (log scale)"
+    sigma2: "Non-food spending, dispersion (log scale)"
+    theta: "Dependence (copula parameter, link scale)"
+  trigger:
+    bloc: "Bloc-level finding"
+    flagged: "Region in the register"
+    priority3: "High and rising poverty (priority 3)"
+    persistent_poverty: "Poverty above the centre line in both profiles"
+    rising_poverty: "Rising poverty (S3)"
+    top_growth: "Largest rise in the poverty indices"
+    structural: "Significantly adverse regional effect (structural reading)"
+    high_dispersion: "High conditional dispersion (top quartile)"
+    high_dependence: "Strong food/non-food dependence (top quartile of tau)"
+    low_dependence: "Weak food/non-food dependence (bottom quartile of tau)"
+  policy: {}
+
+fr:
+  na: "n.d."
+  yes_word: "oui"
+  no_word: "non"
+  above: "au-dessus de"
+  below: "en dessous de"
+  growth_word: "variation"
+  legacy_word: "publié"
+  corrected_word: "corrigé"
+  countries_word: "pays"
+  regions_word: "régions"
+  none_available: "Non disponible dans ce jeu de résultats."
+  bloc_names:
+    WAEMU: "UEMOA"
+
+  title_bloc: "{bloc} : rapport de suivi de la consommation régionale"
+  title_national: "{country} : rapport national de suivi"
+  title_brief: "{region} ({country}) : note de suivi régional"
+  title_errata: "Suivi {bloc} : résultats publiés et résultats corrigés"
+  title_technical: "Suivi {bloc} : annexe technique"
+  subtitle_corrected: "Calcul corrigé, profils {y1} et {y2}"
+  subtitle_legacy: "Calcul publié (legacy), profils {y1} et {y2}"
+  subtitle_errata: "Calcul publié (legacy) et calcul corrigé, profils {y1} et {y2}"
+  unit_person: "personne"
+  unit_household: "ménage"
+  welfare_nominal_pc: "consommation nominale par personne (total/hhsize)"
+
+  mode_corrected: >-
+    **Calcul corrigé.** Les indices tiennent compte des pondérations de
+    l'enquête, sont calculés par personne et appliquent le seuil de pauvreté
+    propre à chaque pays et à chaque année, avec des erreurs types fondées
+    sur le plan de sondage. Ils diffèrent des chiffres publiés ; le rapport
+    d'errata recense les écarts.
+  mode_legacy: >-
+    **Calcul publié (legacy).** Les chiffres reproduisent l'analyse publiée,
+    y compris les erreurs relevées depuis (indices non pondérés, seuil de
+    pauvreté du Burkina Faso appliqué à tous les pays, colonnes de Foster
+    mal libellées). Consulter le rapport d'errata avant toute utilisation.
+
+  bloc_intro: >-
+    Ce rapport présente le suivi de la consommation des ménages dans les
+    régions de l'espace {bloc} entre les profils d'enquête {y1} et {y2}. Il
+    situe les indices de pauvreté et d'inégalité par rapport à la référence
+    commune de l'Union, identifie les régions signalées par les règles de
+    suivi et, lorsque c'est possible, indique ce qu'apporte le modèle
+    conditionnel (phase II). Il rend compte de signaux ; il n'en établit
+    pas, à lui seul, les causes.
+  h_key_messages: "Messages clés"
+  km_scope: >-
+    {n_regions} régions de {n_countries} pays font l'objet d'un suivi entre
+    les profils {y1} et {y2} ({households} ménages enquêtés).
+  km_s2s3: >-
+    {index} : en {y2}, {s2} des {n_regions} régions se situent au-dessus de
+    la ligne centrale de l'Union ({centre}) ; l'indice a augmenté entre les
+    deux profils dans {s3} régions, et {s2s3} régions cumulent les deux
+    signaux.
+  km_calibrated: >-
+    Une fois l'erreur d'échantillonnage prise en compte (règles calibrées),
+    le nombre de régions significativement au-dessus de la ligne centrale
+    est ramené à {s2c}, et celui des régions en hausse significative à
+    {s3c}.
+  km_register: >-
+    Le registre compte {n} régions (les {top_n} premières de chaque carte de
+    contrôle), dont {p3} de priorité 3 : pauvreté à la fois supérieure à la
+    ligne centrale et en hausse, sur le même indice.
+  km_register_cal: >-
+    Selon les règles calibrées, le registre conserve {n} régions, dont {p3}
+    de priorité 3.
+  km_anova_some: >-
+    Les écarts entre pays des valeurs régionales sont significatifs au seuil
+    de 5 % pour : {list} (sur {n} tests).
+  km_anova_none: >-
+    Aucun des {n} tests entre pays n'est significatif au seuil de 5 % : les
+    écarts entre pays restent dans les limites de la dispersion des régions
+    au sein de chaque pays.
+  km_tau: >-
+    Phase II : à caractéristiques des ménages données, les dépenses
+    alimentaires et non alimentaires évoluent ensemble (tau de Kendall =
+    {tau}, intervalle à 95 % de {lo} à {hi}).
+  km_link: >-
+    Régions du registre ({n}) selon la lecture de la phase II : {structural}
+    présentent un effet régional significativement défavorable (moyenne plus
+    faible ou dispersion plus forte des dépenses que pour des ménages
+    comparables situés ailleurs : lecture structurelle), {compositional}
+    sont cohérentes avec la composition de leur population et {higher}
+    présentent des dépenses supérieures à l'attendu.
+
+  h_monitoring: "Principes du suivi"
+  monitoring_text: >-
+    Le suivi s'organise en deux phases. La phase I calcule, pour chaque
+    région et chaque pays, des indices d'inégalité (Gini, Atkinson) et de
+    pauvreté (Watts, Sen, Foster-Greer-Thorbecke) pour les profils {y1} et
+    {y2}, puis les reporte sur des cartes de contrôle autour d'une ligne
+    centrale, la moyenne non pondérée des valeurs régionales. La phase II
+    (modèle de copule MPLPMS) estime conjointement les dépenses alimentaires
+    et non alimentaires, à caractéristiques des ménages données, avec un
+    effet spatial propre à chaque région. Les signaux de la phase I sont
+    les suivants :
+  rule_s1: >-
+    **S1** (ménage) : consommation par personne inférieure au seuil de
+    pauvreté national, résumée par le taux de pauvreté.
+  rule_s2: >-
+    **S2** (niveau) : l'indice régional est supérieur à la ligne centrale du
+    profil.
+  rule_s3: >-
+    **S3** (évolution) : l'indice régional a augmenté entre les deux profils.
+  rule_cal: >-
+    **S2\*** et **S3\*** (règles calibrées) : les mêmes signaux, retenus
+    seulement s'ils sont significatifs au seuil de 5 % compte tenu des
+    erreurs types du plan de sondage, après correction de
+    Benjamini-Hochberg sur l'ensemble des régions.
+  rule_priority: >-
+    **Priorité** : 3 lorsque S2 (dernier profil) et S3 portent sur le même
+    indice de pauvreté ; 2 lorsqu'ils portent sur le même indice
+    d'inégalité ; 1 pour tout signal isolé.
+
+  h_national: "Pays"
+  national_text: >-
+    Valeurs nationales des indices de pauvreté et d'inégalité, comparées à
+    la ligne centrale des pays en {y2}, avec les signaux nationaux.
+  marks_legend: >-
+    Colonnes de signaux : « règle » = signal émis par la seule règle de
+    l'article de référence ; « règle + cal. » = signal également émis par la
+    règle calibrée (significatif au seuil de 5 % après correction de
+    Benjamini-Hochberg) ; vide = aucun signal.
+  mark_rule: "règle"
+  mark_both: "règle + cal."
+
+  h_maps: "Cartes régionales"
+  maps_text: >-
+    Les cartes représentent le taux de pauvreté au dernier profil, son
+    évolution entre les deux profils et l'indice de Gini. Les régions
+    entourées présentent un signal : en tirets lorsque seule la règle de
+    l'article le déclenche, en trait plein lorsque la règle calibrée le
+    confirme.
+  h_charts: "Cartes de contrôle"
+  charts_text: >-
+    Les cartes de contrôle situent chaque région par rapport à la ligne
+    centrale, avec son intervalle de confiance à 95 %. Un point situé
+    au-dessus de son trait rouge est significativement supérieur à la ligne
+    centrale (pour les évolutions, significativement supérieur à 0).
+
+  h_register: "Registre des régions signalées"
+  register_text: >-
+    Le registre (tableau 9 de l'article de référence) est établi à partir
+    des règles : pour chaque carte de contrôle (un indice à un profil donné,
+    ou son évolution), les {top_n} régions signalées aux valeurs les plus
+    extrêmes y sont inscrites. Il compte {n} régions, dont {p3} de priorité
+    3.
+  h_register_cal: "Registre selon les règles calibrées"
+  register_cal_text: >-
+    La même construction appliquée aux signaux calibrés retient {n}
+    régions : ce sont les signaux qui subsistent une fois l'erreur
+    d'échantillonnage prise en compte.
+
+  h_tests: "Écarts entre pays"
+  tests_text: >-
+    Ces tests examinent si les valeurs régionales (ou leurs évolutions)
+    diffèrent d'un pays à l'autre davantage que ne le permet la dispersion
+    au sein des pays : analyse de variance à un facteur, comme dans
+    l'article de référence, et test de Welch, qui ne suppose pas l'égalité
+    des variances. Un écart national n'est retenu que s'il est significatif
+    au seuil de 5 %.
+
+  h_phase2: "Modèle conditionnel (phase II)"
+  phase2_text: >-
+    La phase II modélise conjointement les dépenses alimentaires et non
+    alimentaires par une régression de copule bivariée (MPLPMS) : des lois
+    marginales log-normales dont la moyenne et la dispersion dépendent des
+    caractéristiques des ménages, un effet spatial (champ aléatoire de
+    Markov) pour chaque région et un paramètre de dépendance résumé par le
+    tau de Kendall. Le tableau décrit le modèle estimé ; la carte présente
+    la moyenne régionale de la dépendance estimée.
+  h_link: "Signaux de la phase I et effets de la phase II, région par région (tableau 8)"
+  link_text: >-
+    Pour chaque région du registre, le tableau met en regard l'évolution du
+    taux de pauvreté et les effets régionaux du modèle conditionnel sur les
+    dépenses alimentaires et non alimentaires (en % par rapport à des
+    ménages comparables situés ailleurs dans l'Union), ainsi que la
+    dépendance régionale.
+  reading_structural_def: >-
+    **Structurelle** : au moins un effet régional est significativement
+    défavorable, soit une moyenne plus faible, soit une dispersion plus
+    forte des dépenses que pour des ménages aux caractéristiques identiques
+    situés ailleurs, ce qui traduit une particularité propre au territoire.
+    La dernière colonne indique les effets significatifs à l'origine de la
+    lecture (par exemple mu2- pour une moyenne non alimentaire plus faible,
+    sigma1+ pour une dispersion alimentaire plus forte).
+  reading_compositional_def: >-
+    **Liée à la composition** : aucun effet régional n'est significativement
+    défavorable ; le signal de la phase I est cohérent avec les
+    caractéristiques de la population régionale (instruction, activité,
+    structure des ménages).
+  reading_higher_def: >-
+    **Supérieure à l'attendu** : un effet sur la moyenne est
+    significativement positif et aucun effet n'est défavorable.
+
+  h_policy: "Grille de politiques (tableau 10)"
+  policy_text: >-
+    La grille de politiques associe à chaque type de signal des instruments
+    envisageables, un acteur principal et un indicateur de suivi. Ces
+    instruments sont des options à examiner avec les autorités nationales
+    au regard des coûts, des capacités administratives et d'autres
+    informations ; il ne s'agit pas de prescriptions tirées des données.
+  h_policy_regions: "Instruments associés aux régions signalées"
+  h_policy_bloc: "Instruments à l'échelle de l'Union"
+  policy_bloc_text: >-
+    Ces règles reposent sur des coefficients estimés pour l'ensemble de
+    l'Union dans le modèle de phase II publié (écarts selon le niveau
+    d'instruction et selon le sexe du chef de ménage). Ces coefficients sont
+    affectés par les erreurs de codage recensées dans le rapport d'errata et
+    doivent être confrontés au modèle corrigé avant toute utilisation.
+
+  h_caveats: "Précautions de lecture"
+  caveats_intro: "Les résultats qui précèdent doivent être lus en gardant à l'esprit les limites suivantes."
+  cav_profiles: >-
+    Les deux profils sont des coupes transversales indépendantes et non un
+    panel des mêmes ménages. La variation d'un indice régional mêle
+    l'évolution des conditions de vie, celle de la composition de
+    l'échantillon et l'erreur d'échantillonnage.
+  cav_rules: >-
+    Deux jeux de règles sont présentés. Les règles de l'article de référence
+    (S2 : valeur supérieure à la ligne centrale ; S3 : toute hausse) ne
+    tiennent pas compte de l'erreur d'échantillonnage ; dans l'étude de
+    Monte-Carlo du progiciel, elles signalent environ la moitié des régions
+    dont la situation n'a pas changé. Les règles calibrées (S2\*, S3\*) ne
+    retiennent un signal que s'il est significatif au seuil de 5 % après
+    correction de Benjamini-Hochberg sur l'ensemble des régions. Un signal
+    émis par les seules règles de l'article appelle un examen plus
+    approfondi ; il ne constitue pas, à lui seul, la preuve d'une
+    dégradation.
+  cav_rules_uncal: >-
+    Les règles de l'article de référence utilisées ici ne tiennent pas
+    compte de l'erreur d'échantillonnage ; dans l'étude de Monte-Carlo du
+    progiciel, elles signalent environ la moitié des régions dont la
+    situation n'a pas changé. Les signaux appellent un examen plus
+    approfondi ; ils ne constituent pas, à eux seuls, la preuve d'une
+    dégradation.
+  cav_centre: >-
+    La ligne centrale est la moyenne non pondérée des valeurs régionales :
+    c'est un repère interne à l'Union, et non une cible ni un seuil de
+    pauvreté.
+  cav_nominal: >-
+    La consommation est nominale et exprimée par personne : elle n'est
+    corrigée ni des écarts de prix entre régions ou dans le temps, ni de la
+    composition des ménages (équivalents adultes).
+  cav_phase2: >-
+    Les effets de la phase II sont des associations conditionnelles : ils
+    indiquent comment les dépenses d'une région se situent par rapport à
+    celles de ménages présentant les mêmes caractéristiques observées
+    ailleurs. Ils n'établissent pas de lien de cause à effet.
+  cav_policy: >-
+    Les instruments proviennent de la grille de politiques de l'article de
+    référence (tableau 10). Ils sont associés à des types de signaux et
+    constituent des pistes à examiner avec les autorités nationales ; leur
+    pertinence dépend des coûts, des capacités administratives et
+    d'informations qui ne sont pas utilisées ici.
+  cav_legacy: >-
+    Ce rapport utilise le calcul publié (legacy), qui reproduit les chiffres
+    publiés, y compris leurs erreurs connues (voir le rapport d'errata). Il
+    documente l'analyse publiée et ne doit pas servir de base à des
+    décisions.
+  cav_corrected: >-
+    Les chiffres reposent sur le calcul corrigé (pondérations de l'enquête,
+    calcul par personne, seuil de pauvreté propre à chaque pays et à chaque
+    année) ; ils diffèrent des chiffres publiés, comme le documente le
+    rapport d'errata.
+  cav_short_profiles: >-
+    Deux coupes transversales indépendantes et non un panel : une variation
+    mêle évolution réelle, composition de l'échantillon et erreur
+    d'échantillonnage.
+  cav_short_rules: >-
+    Un signal émis par les seules règles de l'article appelle un examen ;
+    les règles calibrées (S2\*, S3\*) tiennent compte de l'erreur
+    d'échantillonnage.
+  cav_short_phase2: "Les effets de la phase II sont des associations conditionnelles et non des effets causaux."
+  cav_short_policy: >-
+    Les instruments sont des pistes à examiner avec les autorités
+    nationales et non des prescriptions.
+
+  h_about: "À propos de ce rapport"
+  about_bloc: "Espace : {bloc} ; {n_regions} régions de {n_countries} pays ; profils {y1} et {y2}."
+  about_mode: "Calcul : {mode}."
+  about_settings: >-
+    Registre : {top_n} premières régions par carte de contrôle ; seuil de
+    signification des règles calibrées : {alpha} ; unité : {unit} ; mesure
+    du bien-être : {welfare}.
+  about_created: "Jeu de résultats créé le {date}."
+  about_versions: "Logiciels : {versions}."
+  about_reference: >-
+    Méthodes : Niankara et al. (2025), doi:10.1109/GCET68529.2025.11450624,
+    et l'article de référence sur la maîtrise statistique des procédés
+    appliquée à la consommation régionale dans l'UEMOA (en cours
+    d'évaluation). Produit avec le progiciel R RegionSPC.
+
+  national_intro: >-
+    Ce rapport national ({country}) s'inscrit dans le suivi régional de
+    l'espace {bloc} entre les profils {y1} et {y2}. Il présente les indices
+    nationaux comparés à ceux des autres pays, la situation de chaque
+    région, les signaux et, lorsqu'ils sont disponibles, les effets
+    conditionnels (phase II) ainsi que les instruments qui leur sont
+    associés.
+  nat_headcount: >-
+    {country} : l'indice national {index} s'établit à {v1} en {y1} et à
+    {v2} en {y2}, {position} la ligne centrale des pays en {y2} ({centre}).
+  nat_regions: >-
+    {s2} de ses {n} régions se situent au-dessus de la ligne centrale
+    régionale en {y2}, et l'indice a augmenté dans {s3} d'entre elles.
+  nat_register: "Régions du pays inscrites au registre de l'Union ({n}) : {list}."
+  nat_register_none: "Aucune de ses régions ne figure au registre de l'Union."
+  h_nat_indices: "Indices nationaux"
+  nat_indices_text: >-
+    Valeurs nationales de l'ensemble des indices suivis, comparées à la
+    ligne centrale des pays de l'Union en {y2}.
+  h_nat_regions: "Régions"
+  nat_regions_text: >-
+    {index} par région, classé selon sa valeur en {y2}. La ligne centrale
+    est celle de l'ensemble des régions de l'Union.
+  h_nat_register: "Régions inscrites au registre"
+  nat_register_text: "Régions du pays ({country}) inscrites au registre de l'Union :"
+  nat_register_cal_text: "Selon les règles calibrées :"
+
+  brief_intro: >-
+    Note de suivi pour la région {region} ({country}), suivi régional de
+    l'espace {bloc}, profils {y1} et {y2}.
+  h_brief_signals: "Indices et signaux"
+  brief_level: >-
+    En {y2}, l'indice {index} de la région {region} s'établit à {v2},
+    {position} la ligne centrale de l'Union ({centre}) ; la région se classe
+    au rang {rank} sur {n} (1 = valeur la plus élevée).
+  brief_rise: "Il était de {v1} en {y1} ({growth}) : la règle S3 (hausse) est déclenchée."
+  brief_fall: "Il était de {v1} en {y1} ({growth}) : la règle S3 (hausse) n'est pas déclenchée."
+  brief_cal_yes: "Les règles calibrées, qui tiennent compte de l'erreur d'échantillonnage, confirment : {which}."
+  brief_cal_no: >-
+    Les règles calibrées, qui tiennent compte de l'erreur d'échantillonnage,
+    ne confirment pas de signal sur cet indice : l'écart reste dans la
+    marge d'erreur d'échantillonnage.
+  brief_in_register: "La région figure au registre, avec la priorité {priority}."
+  brief_not_in_register: "La région ne figure pas au registre."
+  h_brief_phase2: "Effets conditionnels (phase II)"
+  brief_phase2_text: >-
+    Effets régionaux du modèle conditionnel, par rapport à des ménages
+    présentant les mêmes caractéristiques ailleurs dans l'Union (effets sur
+    la moyenne en %) :
+  brief_reading: >-
+    Lecture : {reading}. Dépendance régionale entre dépenses alimentaires et
+    non alimentaires : tau = {tau} (quartile {q} de l'Union ; 4 = la plus
+    forte).
+  brief_not_linked: >-
+    La région ne figure pas au registre ; la lecture conjointe du tableau 8
+    n'est donc pas calculée.
+  h_brief_policy: "Instruments associés"
+  brief_policy_text: >-
+    Instruments que la grille de politiques associe aux signaux de cette
+    région, à examiner avec les autorités nationales :
+  brief_no_policy: "Aucune règle de la grille de politiques ne s'applique à cette région."
+  h_brief_caveats: "Précautions de lecture"
+  brief_footer: "*Produit avec RegionSPC à partir d'un jeu de résultats créé le {date} ({versions}).*"
+
+  errata_intro: >-
+    Ce rapport compare le calcul publié (legacy) du suivi {bloc} au calcul
+    corrigé, pour les profils {y1} et {y2}. Il recense chaque valeur
+    d'indice de la phase I, taux de croissance, signal, inscription au
+    registre et test entre pays qui change, ainsi que la synthèse de la
+    phase II lorsque les deux résultats sont disponibles.
+  h_err_sources: "Origine des écarts"
+  err_sources_text: >-
+    Un audit de l'analyse publiée a mis en évidence les problèmes suivants.
+    Le calcul corrigé remédie à chacun d'eux ; le mode legacy du progiciel
+    les reproduit à l'identique.
+  audit:
+    - >-
+      **A1, seuils de pauvreté.** Tous les indices de pauvreté ont été
+      calculés avec le seuil du Burkina Faso pour l'ensemble des pays
+      (194 628,8 en 2018 et 247 806 en 2021), au niveau régional comme
+      national. Le calcul corrigé applique le seuil de chaque pays et de
+      chaque année.
+    - >-
+      **A2, colonnes de Foster.** La colonne libellée Foster (alpha = 1)
+      correspond au taux de pauvreté, FGT(0) ; la colonne libellée Foster
+      (alpha = 0) n'est pas une mesure de pauvreté et n'est pas reprise.
+    - >-
+      **A3, pondérations et unité.** Les indices publiés ne sont pas
+      pondérés et sont calculés par ménage. Les indices corrigés utilisent
+      les pondérations de l'enquête et sont calculés par personne.
+    - >-
+      **A4, taux de croissance.** La croissance a été calculée selon la
+      formule du point médian, alors que l'article indique 100 (I2 - I1) /
+      I1 ; le calcul corrigé applique la formule annoncée.
+    - >-
+      **A6, pondérations de la phase II.** Le modèle de copule a utilisé les
+      pondérations brutes des ménages comme pondérations de fréquence (comme
+      s'il y avait environ 45 millions d'observations), ce qui gonfle l'AIC
+      et rend les intervalles de confiance beaucoup trop étroits. Le modèle
+      corrigé utilise des pondérations normalisées.
+    - >-
+      **A7, recodages.** Des recodages positionnels ont interverti des
+      libellés dans trois variables ; en particulier, le certificat d'études
+      primaires (CEPE) et le baccalauréat ont été inversés dans la variable
+      de diplôme qui entre dans les deux équations de moyenne de la phase II.
+    - >-
+      **A8, points mineurs.** Le seuil de pauvreté 2021 du Burkina Faso a été
+      saisi à 247 806 au lieu de 247 861,5 ; un effectif cité dans le texte
+      ne correspond pas aux données.
+    - >-
+      **A9, graphe spatial.** Les noms de régions de la liste de polygones
+      publiée suivent l'ordre du fichier de limites administratives et non
+      l'index des régions : le lissage spatial publié reposait donc sur des
+      voisinages erronés.
+  h_err_summary: "Synthèse des changements"
+  err_summary_text: "Colonnes de l'analyse publiée sans équivalent corrigé : {dropped}."
+  err_component:
+    indices: "Valeurs des indices"
+    growth_rates: "Taux de croissance"
+    signals: "Signaux (unité et indice)"
+    register: "Inscriptions au registre"
+    anova: "Tests entre pays"
+  err_criterion:
+    indices: "écart relatif supérieur à 0,01 %"
+    growth_rates: "sens de l'évolution inversé"
+    signals: "un signal S2 ou S3 ou la priorité diffère"
+    register: "la région entre au registre ou en sort"
+    anova: "la conclusion au seuil de 5 % diffère"
+  h_err_national: "Indices nationaux"
+  err_national_text: >-
+    Valeurs nationales publiées et corrigées pour chaque profil, avec leurs
+    taux de croissance. La dernière colonne signale une inversion du sens de
+    l'évolution.
+  h_err_regional: "Indices régionaux"
+  err_regional_text: >-
+    Médianes régionales des valeurs publiées et corrigées au dernier profil,
+    écart relatif absolu médian, nombre de régions dont le sens de
+    l'évolution s'inverse et nombre de régions dont le signal S2 ou S3
+    change.
+  fig_err_title: "Taux de pauvreté régional, {y} : valeurs publiées et corrigées"
+  fig_err_x: "Valeur publiée, {y}"
+  fig_err_y: "Valeur corrigée, {y}"
+  h_err_register: "Registre des régions signalées (tableau 9)"
+  err_register_text: >-
+    Sur les {n_legacy} régions du registre publié, {kept} demeurent dans le
+    registre corrigé et {dropped} en sortent ; {added} régions y entrent
+    (le registre corrigé compte {n_corrected} régions).
+  h_err_kept: "Régions maintenues"
+  h_err_dropped: "Régions sortant du registre"
+  h_err_added: "Régions entrant au registre"
+  h_err_tests: "Écarts entre pays"
+  err_tests_text: "La conclusion au seuil de 5 % change pour {changed} des {n} tests."
+  h_err_phase2: "Modèle conditionnel (tableau 7)"
+  err_phase2_text: >-
+    Modèle de copule gaussienne, version publiée (pondérations brutes des
+    ménages utilisées comme pondérations de fréquence, recodages publiés)
+    et version corrigée (pondérations normalisées, recodages fondés sur le
+    dictionnaire des variables).
+  err_link_text: >-
+    Lecture conjointe du tableau 8 : {n} régions figurent dans l'un ou
+    l'autre tableau de liaison ; la lecture est inchangée pour {same}
+    d'entre elles.
+  h_err_implications: "Conséquences pour les conclusions"
+  err_impl_levels: >-
+    Les niveaux de pauvreté changent partout où le seuil de pauvreté d'un
+    pays diffère de celui du Burkina Faso, ainsi que du fait de la
+    pondération et du calcul par personne ; les tableaux nationaux
+    ci-dessus en donnent l'ampleur.
+  err_impl_reversals: "Le sens de l'évolution entre les deux profils s'inverse pour : {list}."
+  err_impl_no_reversals: "Aucun sens d'évolution national ne s'inverse."
+  err_impl_register: >-
+    {kept} des {n_legacy} régions du registre publié demeurent dans le
+    registre corrigé ; les priorités régionales fondées sur le registre
+    publié doivent être révisées en conséquence.
+  err_impl_tests: "{changed} conclusions des tests entre pays changent au seuil de 5 %."
+  err_impl_conclusion: >-
+    Les conclusions fondées sur les valeurs publiées de la phase I, sur le
+    registre publié ou sur les intervalles de confiance publiés de la phase
+    II doivent être vérifiées au regard des résultats corrigés avant toute
+    utilisation.
+  h_err_annex: "Annexe : ensemble des valeurs régionales"
+  err_annex_text: "L = calcul publié (legacy), C = calcul corrigé. Variations en %."
+
+  tech_intro: >-
+    Cette annexe documente les méthodes qui sous-tendent les rapports de
+    suivi {bloc} (profils {y1} et {y2}) : les données, la définition des
+    indices, les erreurs types fondées sur le plan de sondage, les règles de
+    signalement, les résultats de Monte-Carlo sur leur comportement, le
+    modèle de la phase II et les limites de l'approche.
+  h_tech_data: "Données et mesure du bien-être"
+  tech_data_text: >-
+    Les indices sont calculés à partir des données des ménages de chaque
+    profil. L'unité de calcul est la {unit} et la mesure du bien-être est la
+    {welfare}. Les données individuelles des
+    ménages ne figurent pas dans le jeu de résultats, qui ne contient que
+    des agrégats.
+  h_tech_households: "Ménages enquêtés"
+  h_tech_lines: "Seuils de pauvreté"
+  tech_lines_text: "Seuils de pauvreté par pays et par année ({currency} par personne et par an)."
+  h_tech_indices: "Définition des indices"
+  tech_indices_text: >-
+    Avec les pondérations w_i, le bien-être y_i, la population N (somme des
+    pondérations), le seuil de pauvreté z et le bien-être moyen mu :
+  tech_indices_notation: >-
+    R_i est le poids cumulé du ménage i lorsque les ménages sont classés par
+    niveau de bien-être, T le bien-être total pondéré, H le taux de
+    pauvreté, I le ratio d'écart de revenu des pauvres et G_p l'indice de
+    Gini parmi les pauvres. L'indice d'Atkinson retient une aversion à
+    l'inégalité de 0,5.
+  h_tech_se: "Erreurs types fondées sur le plan de sondage"
+  tech_se_text: >-
+    Les erreurs types tiennent compte du plan de sondage : grappes (zones de
+    dénombrement) emboîtées dans des strates (pays, année, région d'enquête
+    et milieu de résidence), avec les pondérations de l'enquête, par
+    linéarisation de chaque indice (fonctions d'influence), comme dans le
+    progiciel convey. Le tableau les résume par indice et par profil.
+  tech_se_none: "Ce jeu de résultats ne contient pas d'erreurs types (calcul publié)."
+  tech_se_reading: >-
+    Un coefficient de variation supérieur à 30 % signale une estimation
+    régionale trop imprécise pour fonder, à elle seule, un signal ; les
+    règles calibrées tiennent compte de cette précision.
+  h_tech_rules: "Règles de signalement"
+  tech_rules_text: >-
+    CL désigne la ligne centrale du profil (moyenne non pondérée des
+    unités), s les erreurs types fondées sur le plan de sondage et z le
+    quantile de la loi normale centrée réduite. La variance de l'écart entre
+    une valeur régionale et la ligne centrale tient compte de l'estimation
+    de cette dernière. Les p-valeurs unilatérales des règles calibrées sont
+    ajustées selon Benjamini-Hochberg sur l'ensemble des unités, séparément
+    pour chaque indice et chaque profil.
+  tech_rule_register: >-
+    **Registre** : pour chaque carte de contrôle, les unités signalées aux
+    valeurs les plus extrêmes (les n premières par carte) ; une ligne par
+    unité, avec ses signaux et sa priorité.
+  tech_rule_tests: >-
+    **Tests entre pays** : analyse de variance à un facteur avec
+    comparaisons de Tukey (comme dans l'article de référence), test de
+    Welch avec comparaisons de Games-Howell (variances inégales).
+  h_tech_mc: "Résultats de Monte-Carlo"
+  tech_mc_signals_text: >-
+    L'étude de Monte-Carlo du progiciel simule un espace de {regions}
+    régions réparties dans {countries} pays sur {profiles} profils ({reps}
+    réplications), introduit des chocs connus dans certaines régions et
+    applique chaque règle à chaque région.
+  h_tech_mc_signals: "Règles de signalement (taux de pauvreté)"
+  tech_mc_signals_reading: >-
+    Le taux de fausses alertes est la part des régions inchangées qui sont
+    signalées ; l'ARL0 est le nombre moyen de profils avant une fausse
+    alerte. Les règles de l'article signalent environ la moitié des régions
+    inchangées ; les règles calibrées et les limites en entonnoir rendent
+    les fausses alertes rares tout en détectant des chocs de 0,2 à 0,3 point
+    logarithmique sur la consommation moyenne. Une variation de la seule
+    dépendance n'est presque jamais détectée par les règles calibrées (les
+    taux élevés des règles de l'article reflètent leurs fausses alertes), ce
+    qui justifie la phase II.
+  h_tech_mc_indices: "Estimation des indices et de leurs erreurs types"
+  tech_mc_indices_text: >-
+    Échantillons répétés ({reps} réplications) tirés de régions simulées
+    avec corrélation intra-grappe : biais, rapport entre l'erreur type
+    moyenne et l'écart type empirique, et couverture de l'intervalle à
+    95 %, selon la taille de l'échantillon régional.
+  tech_mc_indices_reading: >-
+    La couverture est inférieure au niveau nominal de 95 % pour les petits
+    échantillons régionaux ; les intervalles des petites régions doivent
+    être lus comme indicatifs.
+  h_tech_mc_mplpms: "Modèle de la phase II"
+  tech_mc_mplpms_text: >-
+    Estimations répétées du modèle de copule sur données simulées ({reps}
+    réplications) : biais, racine de l'erreur quadratique moyenne et
+    couverture des intervalles à 95 % fondés sur le modèle.
+  tech_mc_mplpms_reading: >-
+    Les estimations ponctuelles sont pratiquement sans biais, mais les
+    intervalles fondés sur le modèle couvrent moins de 95 % ; des
+    intervalles fondés sur le plan de sondage (bootstrap par grappes) sont
+    préférables pour l'inférence.
+  h_tech_phase2: "Modèle de la phase II (MPLPMS)"
+  tech_phase2_text: >-
+    Les dépenses alimentaires et non alimentaires sont modélisées
+    conjointement par une régression de copule bivariée estimée avec le
+    progiciel GJRM : lois marginales log-normales et cinq équations (deux
+    moyennes, deux dispersions et la dépendance), avec des effets aléatoires
+    pays et un effet de champ aléatoire de Markov sur le graphe de
+    contiguïté des régions. Les effets régionaux comparent une région à des
+    ménages de mêmes caractéristiques situés ailleurs dans l'Union.
+  tech_formula_text: "Équations du modèle estimé :"
+  tech_phase2_none: "Aucun résultat de phase II dans ce jeu de résultats."
+  h_tech_limitations: "Limites de l'approche et réponses du progiciel"
+  tech_limitations_text: >-
+    L'article de référence recense les limites suivantes (section 5). À
+    chacune correspond une fonction du progiciel ; les résultats pour
+    l'Union sont produits séparément, car ils nécessitent les données des
+    ménages ou de longues estimations.
+  limitations:
+    - >-
+      **Lois marginales (5.2.1)** : les lois log-normales peuvent mal
+      s'ajuster dans certains sous-groupes ; `margin_diagnostics()` et
+      `margin_select_subgroup()` les examinent par milieu de résidence, sexe
+      du chef de ménage et régions les plus pauvres.
+    - >-
+      **Endogénéité (5.2.2)** : l'instruction et la participation au marché
+      du travail peuvent être endogènes ; `endog_check()` estime des modèles
+      de copule récursifs.
+    - >-
+      **Famille de copule (5.2.3)** : une copule gaussienne unique peut
+      masquer une dépendance de queue ; `local_copula()` choisit la famille
+      par région et mesure la dépendance de queue inférieure.
+    - >-
+      **Graphe spatial (5.2.4)** : les effets régionaux dépendent du graphe
+      de contiguïté ; `adjacency_sensitivity()` compare les graphes de type
+      reine, tour, distance, plus proches voisins et intra-pays.
+    - >-
+      **Limites de contrôle (5.2.5)** : les règles de l'article ignorent
+      l'erreur d'échantillonnage ; `spc_signals()` ajoute des signaux
+      calibrés, `spc_limits_funnel()` et `spc_limits_sequential()`
+      fournissent des limites en entonnoir, de Shewhart, EWMA et CUSUM.
+    - >-
+      **Plan de sondage (5.2.6)** : les intervalles fondés sur le modèle
+      ignorent l'effet de grappe ; `design_bootstrap()` réestime le modèle
+      sur des réplications bootstrap par grappes, et `welfare_measure()`
+      permet un suivi en termes réels (déflatés).
+    - >-
+      **Évolution de la dépendance (5.3)** : la dépendance a-t-elle davantage
+      augmenté là où la pauvreté a augmenté ? `dependence_shift()` permet à
+      la dépendance de varier par région et par profil.
+  mc_rule:
+    S2: "S2 (règle de l'article)"
+    S3: "S3 (règle de l'article)"
+    "S2&S3": "S2 et S3 (règles de l'article)"
+    "S2*": "S2* (calibrée, BH)"
+    "S3*": "S3* (calibrée, BH)"
+    funnel998: "Limites en entonnoir, 99,8 %"
+    shewhart: "Limites de Shewhart"
+  mc_power:
+    "power_mean_-0.2": "Détection, choc sur la moyenne de -0,2"
+    "power_mean_-0.3": "Détection, choc sur la moyenne de -0,3"
+    "power_dep_+0.35": "Détection, choc sur la dépendance de +0,35"
+
+  fig_map_level: "{index}, {y}"
+  fig_map_level_sub: "Ligne centrale (moyenne des {units}) : {centre}. Contours : signaux S2."
+  fig_map_change: "{index} : variation entre {y1} et {y2} (%)"
+  fig_map_change_sub: "Rouge : l'indice a augmenté ; bleu : il a diminué. Contours : signaux S3."
+  fig_chart_level: "{index}, {y} : carte de contrôle"
+  fig_chart_level_sub: "Ligne centrale {centre} ; barres : intervalles de confiance à 95 % ; traits rouges : limite calibrée (alpha = {alpha})."
+  fig_chart_level_sub_nose: "Ligne centrale {centre} (pas d'erreurs types dans ce calcul)."
+  fig_chart_change: "{index} : variation entre {y1} et {y2} (%)"
+  fig_chart_change_sub: "Référence 0 ; barres : intervalles de confiance à 95 % ; traits rouges : limite calibrée (alpha = {alpha})."
+  fig_chart_change_sub_nose: "Référence 0 (pas d'erreurs types dans ce calcul)."
+  fig_tau: "Dépendance entre dépenses alimentaires et non alimentaires par région (tau de Kendall)"
+  fig_tau_sub: "Modèle de la phase II : moyenne régionale de la dépendance estimée"
+  legend_index: "Indice"
+  legend_growth: "Variation (%)"
+  flag_s2: "Signal S2"
+  flag_s3: "Signal S3"
+  flag_rule: "règle de l'article"
+  flag_both: "règle et calibrée"
+  status_none: "aucun signal"
+  status_rule: "{rule}, règle de l'article seule"
+  status_both: "{rule} et {rule}* (calibrée)"
+
+  col_country: "Pays"
+  col_country_code: "Code"
+  col_region: "Région"
+  col_regions: "Régions"
+  col_index: "Indice"
+  col_growth: "Variation (%)"
+  col_centre: "Ligne centrale {y}"
+  col_moe: "Marge à 95 % {y}"
+  col_priority: "Priorité"
+  col_signals: "Signaux"
+  col_profile: "Profil"
+  col_sig5: "Significatif à 5 %"
+  col_hc_growth: "{index}, variation (%)"
+  col_food_effect: "Effet alimentaire (%)"
+  col_nonfood_effect: "Effet non alimentaire (%)"
+  col_tau: "tau"
+  col_reading: "Lecture"
+  col_reading_effects: "Effets à l'origine de la lecture"
+  col_param: "Paramètre"
+  col_effect: "Effet"
+  col_ci95: "Intervalle à 95 %"
+  col_target: "Cible"
+  col_instrument: "Instrument"
+  col_lead_actor: "Acteur principal"
+  col_indicator: "Indicateur de suivi"
+  col_sdg: "ODD"
+  col_trigger: "Signal déclencheur"
+  col_component: "Composante"
+  col_compared: "Éléments comparés"
+  col_changed: "Éléments modifiés"
+  col_criterion: "Critère"
+  col_reversal: "Sens inversé"
+  col_median_legacy: "Médiane publiée {y}"
+  col_median_corrected: "Médiane corrigée {y}"
+  col_median_absrel: "Écart absolu médian {y}"
+  col_reversals: "Régions à évolution inversée"
+  col_s2_changed: "S2 {y} modifié"
+  col_s3_changed: "S3 modifié"
+  col_in_calibrated: "Au registre calibré"
+  col_conclusion: "Conclusion modifiée"
+  col_mode: "Calcul"
+  col_regular: "Ajustement régulier"
+  col_median_se: "Erreur type médiane"
+  col_median_cv: "CV médian"
+  col_cv30: "Unités avec CV > 30 %"
+  col_rule: "Règle"
+  col_far: "Taux de fausses alertes"
+  col_mc_n: "Ménages par région"
+  col_abs_bias: "Biais relatif absolu"
+  col_se_ratio: "Rapport des erreurs types"
+  col_coverage: "Couverture de l'intervalle à 95 %"
+  col_scenario: "Scénario"
+  col_true: "Valeur vraie"
+  col_bias: "Biais"
+  col_quantity: "Grandeur"
+  col_value: "Valeur"
+
+  index:
+    ge0: "GE(0) (écart logarithmique moyen)"
+    fgt0: "FGT(0) (taux de pauvreté)"
+    fgt1: "FGT(1) (profondeur de la pauvreté)"
+    fgt2: "FGT(2) (sévérité de la pauvreté)"
+  country:
+    BEN: "Bénin"
+    BFA: "Burkina Faso"
+    CIV: "Côte d'Ivoire"
+    GNB: "Guinée-Bissau"
+    MLI: "Mali"
+    NER: "Niger"
+    SEN: "Sénégal"
+    TGO: "Togo"
+  reading:
+    structural: "structurelle"
+    compositional: "liée à la composition"
+    higher-than-expected: "supérieure à l'attendu"
+  param:
+    mu1: "Dépenses alimentaires, moyenne (%)"
+    mu2: "Dépenses non alimentaires, moyenne (%)"
+    sigma1: "Dépenses alimentaires, dispersion (échelle log)"
+    sigma2: "Dépenses non alimentaires, dispersion (échelle log)"
+    theta: "Dépendance (paramètre de copule, échelle de lien)"
+  trigger:
+    bloc: "Constat à l'échelle de l'Union"
+    flagged: "Région inscrite au registre"
+    priority3: "Pauvreté élevée et en hausse (priorité 3)"
+    persistent_poverty: "Pauvreté au-dessus de la ligne centrale lors des deux profils"
+    rising_poverty: "Pauvreté en hausse (S3)"
+    top_growth: "Plus forte hausse des indices de pauvreté"
+    structural: "Effet régional significativement défavorable (lecture structurelle)"
+    high_dispersion: "Forte dispersion conditionnelle (quartile supérieur)"
+    high_dependence: "Forte dépendance alimentaire / non alimentaire (quartile supérieur de tau)"
+    low_dependence: "Faible dépendance alimentaire / non alimentaire (quartile inférieur de tau)"
+  policy:
+    poverty_growth_remote:
+      target: "Kidal (Mali)"
+      instrument: >-
+        Transferts monétaires par téléphonie mobile indexés sur les prix
+        saisonniers des céréales ; assurance pastorale indicielle et appui
+        au déstockage ; distribution par des canaux adaptés aux zones
+        d'accès difficile
+      lead_actor: "Agence nationale de protection sociale, avec les partenaires humanitaires"
+      indicator: >-
+        Croissance régionale des indices de Watts et de Sen ; effet régional
+        sur la moyenne des dépenses alimentaires (fig. 22)
+    persistent_poverty_lean_season:
+      target: "Savanes (Togo) ; Nord (Burkina Faso) ; Maradi, Zinder (Niger)"
+      instrument: >-
+        Transferts programmés avant la période de soudure ; mise à
+        disposition des réserves céréalières au moment opportun ; maintien
+        des cantines scolaires pendant la soudure
+      lead_actor: "Agences nationales de protection sociale et de sécurité alimentaire"
+      indicator: >-
+        Indice de Foster (alpha = 1) ; effet de la vague d'enquête sur la
+        variance conditionnelle des dépenses alimentaires
+    calendar_disbursement:
+      target: "Régions du tableau 9"
+      instrument: >-
+        Versements calés sur le calendrier agricole plutôt qu'uniformes :
+        identification après la récolte, versement avant la soudure
+      lead_actor: >-
+        Agences nationales de protection sociale ; Commission de l'UEMOA
+        pour l'harmonisation des calendriers
+      indicator: "Coefficients de la vague dans les équations de variance et de dépendance"
+    education_margin:
+      target: "Élèves du second cycle du secondaire ; régions en retard"
+      instrument: >-
+        Filières professionnelles et techniques certifiées au niveau du
+        second cycle du secondaire ; dispositif régional d'accès à
+        l'enseignement supérieur, avec des quotas pour les régions en retard
+      lead_actor: "Ministères de l'éducation ; Commission de l'UEMOA"
+      indicator: "Effets des diplômes dans les équations de moyenne conditionnelle"
+    gender_credit:
+      target: "Ménages dirigés par une femme ; femmes au sein des concessions polygames"
+      instrument: >-
+        Microcrédit à caution solidaire, avec des remboursements alignés sur
+        le cycle des récoltes ; produits d'épargne pour les biens non
+        alimentaires ; enregistrement des droits fonciers des femmes pour
+        servir de garantie
+      lead_actor: "Institutions de microfinance supervisées par la BCEAO ; administrations foncières"
+      indicator: "Coefficients du sexe du chef de ménage dans les équations de moyenne conditionnelle"
+    urban_rural_markets:
+      target: "Zones rurales des régions à forte dispersion conditionnelle"
+      instrument: >-
+        Pistes rurales et intégration des marchés ; publication de
+        déflateurs régionaux des prix, afin de suivre l'écart en termes
+        réels
+      lead_actor: "Ministères des infrastructures et du commerce ; instituts nationaux de la statistique"
+      indicator: >-
+        Coefficient urbain en termes nominaux et réels ; effets régionaux
+        sur la variance (fig. 24 et 25)
+    dependence_strong:
+      target: "Régions de la partie haute de la fig. 29"
+      instrument: >-
+        Transferts monétaires polyvalents avec un ciblage unique là où la
+        dépendance est forte
+      lead_actor: "Agences nationales de protection sociale"
+      indicator: "Dépendance régionale (tau de Kendall)"
+    dependence_weak:
+      target: "Régions de la partie basse de la fig. 29"
+      instrument: >-
+        Instruments propres à chaque poste de dépense, avec un ciblage
+        distinct, là où la dépendance est faible
+      lead_actor: "Agences nationales de protection sociale"
+      indicator: "Dépendance régionale (tau de Kendall)"
+    structural_investment:
+      target: "Régions signalées présentant de forts effets régionaux"
+      instrument: >-
+        Investissement structurel (santé, éducation, accès aux marchés,
+        capacités administratives) plutôt que les seuls transferts
+      lead_actor: "Gouvernements, avec les fonds régionaux de l'UEMOA"
+      indicator: "Effets régionaux MRF dans les équations de moyenne et de variance"

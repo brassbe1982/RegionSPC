@@ -1,0 +1,14 @@
+# `r s("h_about")`
+
+```{r about}
+bullets(c(
+  s("about_bloc", bloc = ctx$bloc, n_regions = nrow(B$units),
+    n_countries = length(unique(B$units$country)), y1 = ctx$y1, y2 = ctx$y2),
+  s("about_mode", mode = rpt$.mode_word(ctx)),
+  s("about_settings", top_n = B$meta$settings$top_n,
+    alpha = rpt$.num(ctx, B$meta$settings$alpha, 2),
+    unit = rpt$.rpt_unit(ctx), welfare = rpt$.rpt_welfare(ctx)),
+  s("about_created", date = substr(B$meta$created, 1, 10)),
+  s("about_versions", versions = rpt$.rpt_versions(ctx)),
+  s("about_reference")))
+```

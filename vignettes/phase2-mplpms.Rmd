@@ -1,0 +1,228 @@
+---
+title: "Phase II: the multi-parameter copula model (MPLPMS)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Phase II: the multi-parameter copula model (MPLPMS)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, dpi = 72, out.width = "100%")
+```
+
+Phase II of the framework models food and non-food consumption of each
+household jointly, with a bivariate copula regression (the multi-parameter
+location, scale and dependence model, MPLPMS) fitted by the 'GJRM' package.
+Five parameters are monitored, each with its own regression equation:
+
+* `mu1`, `mu2`: the location of log food and log non-food consumption;
+* `sigma1`, `sigma2`: their scale;
+* `theta`: the copula dependence parameter, reported as Kendall's tau.
+
+Each equation can have a Markov random field (MRF) smoother over the regions
+and a country random effect, so every monitored parameter gets a regional
+map.
+
+Copula fits are not run when this vignette is built. The code is shown as
+it was run, on simulated data, and its results are read from a small file
+written by `data-raw/vignette_precompute.R`.
+
+```{r setup}
+library(RegionSPC)
+pre <- readRDS("precomputed/phase2.rds")
+```
+
+## 1. The formula builder
+
+`mplpms_formula()` builds the five equations. Without arguments it gives the
+specification of Table 6 of the article for the EHCVM covariates; with a
+profile it drops covariates that are absent or constant and, by default,
+uses the queen adjacency of the bundled WAEMU layer, restricted to the
+regions present in the profile.
+
+```{r formula-default}
+mplpms_formula()
+```
+
+For simulated data, a reduced specification with a country random effect
+and the simulator's own adjacency:
+
+```{r formula, eval = FALSE}
+set.seed(2025)
+sim <- mplpms_simulate(n = 1500, n_regions = 9, ncol = 3, tau = 0.35)
+f <- mplpms_formula(sim$data, mean_covariates = c("year", "x1", "x2"),
+                    disp_covariates = "year", country_re = TRUE,
+                    xt = sim$adjacency)
+f
+```
+```{r formula-out, echo = FALSE}
+cat(pre$formula_print, sep = "\n")
+```
+
+The neighbour structure can be any `spc_adjacency` object
+(`region_adjacency()`, `mplpms_adjacency()`), an mgcv `xt` list or a named
+neighbour list. `mplpms_adjacency()` links regions without a neighbour
+(islands) to their nearest region.
+
+## 2. Fitting
+
+```{r fit, eval = FALSE}
+fit <- mplpms(sim$data, formula = f)
+fit
+```
+```{r fit-out, echo = FALSE}
+cat(pre$fit_print, sep = "\n")
+```
+
+`mplpms()` checks the fit with `is_regular()`: a positive-definite Hessian,
+a small gradient, and a dependence away from the boundary of what the copula
+family can represent. `multistart > 1` refits from several starting points
+and keeps the best regular fit. The simulated truth is tau = 0.35, sigma =
+(0.5, 0.6).
+
+## 3. Survey weights: normalised by default (finding A6)
+
+The EHCVM expansion weights sum to the number of households in the
+population (about 21 million in 2018), with a mean of about 375. Passed to
+`gjrm()` as they are, they act as frequency weights: the likelihood counts
+every household about 375 times, so
+
+* the AIC and BIC are inflated about 375-fold, and
+* the standard errors shrink by about the square root of 375, i.e. 19-fold.
+
+Point estimates do not depend on the scale of the weights. `mplpms()`
+therefore divides the weights by their mean (`weights = "normalised"`, the
+default), so that they sum to the sample size. `weights = "raw"` reproduces
+the published fit and gives a warning outside `legacy = TRUE`. Even
+normalised weights leave the survey design out of the intervals; see
+`design_bootstrap()` in `vignette("limitations")`.
+
+## 4. The comparison table
+
+`mplpms_table()` gives one row of the Table 7 analogue per fit, and
+`mplpms_compare()` fits a grid of copulas (and margins) and ranks them:
+regular fits first, by AIC.
+
+```{r compare, eval = FALSE}
+cmp <- mplpms_compare(sim$data, copulas = c("N", "C0", "F"), formula = f,
+                      n.sim = 100, keep_fits = FALSE)
+cmp$table
+```
+```{r compare-out, echo = FALSE}
+pre$compare[, c("copula", "AIC", "delta_AIC", "tau", "tau_lower",
+                "tau_upper", "regular", "rank")]
+```
+
+Sigma, theta and tau vary by household, and the table reports one interval
+for each. `interval = "mean"` (default) gives the posterior interval of the
+household average; `interval = "gjrm_summary"` reproduces what GJRM's
+`summary()` prints (and hence the published Table 7): the household-level
+intervals averaged over households, which is wider when the parameter
+varies with covariates.
+
+```{r intervals, eval = FALSE}
+mplpms_table(list(gauss = fit), n.sim = 200)
+mplpms_table(list(gauss = fit), n.sim = 200, interval = "gjrm_summary")
+```
+```{r intervals-out, echo = FALSE}
+v <- c("interval", "sigma1", "sigma1_lower", "sigma1_upper", "tau",
+       "tau_lower", "tau_upper")
+rbind(pre$table_mean[, v], pre$table_gjrm[, v])
+```
+
+## 5. Regional results
+
+`mplpms_regional()` extracts the regional results of a fit:
+
+* `effects`: the raw MRF effect of each region in each equation;
+* `totals`: the regional total (country effect + MRF effect) and the
+  within-country contrast (the MRF effect relative to the mean of the
+  country's regions), with standard errors from the joint posterior;
+* `parameters`: the survey-weighted regional averages of the fitted
+  parameters (sigma, theta, tau);
+* `percent`: the mean-equation coefficients as percentage effects,
+  100 (exp(b) - 1); the intercepts are log levels, not contrasts, so their
+  percentages are `NA`.
+
+With normalised weights the split between the country random effect and the
+MRF is only weakly identified: the two terms trade off, and the raw MRF
+effect alone can move a lot between specifications. The total and the
+within-country contrast are identified, so maps of spatial effects show the
+total by default.
+
+```{r regional, eval = FALSE}
+reg <- mplpms_regional(fit, geometry = sim$geometry)
+```
+```{r regional-out}
+reg <- pre$regional
+reg
+head(reg$totals[reg$totals$parameter == "mu1",
+                c("region_id", "country", "total", "total_se", "within",
+                  "within_se")])
+reg$percent[, c("parameter", "term", "percent", "percent_lower",
+                "percent_upper")]
+```
+
+The simulated regional fields are recovered by the totals:
+
+```{r recovery}
+t1 <- reg$totals[reg$totals$parameter == "mu1", ]
+tr <- pre$truth$effects
+cor(t1$total, tr$mu1[match(t1$region_id, tr$region_id)])
+```
+
+```{r maps}
+plot_mplpms_map(reg, "effect_mu1")                     # regional total
+plot_mplpms_map(reg, "effect_mu1", effect = "within")  # within country
+plot_mplpms_map(reg, "tau")
+```
+
+`effect = "mrf"` maps the raw MRF term. `mplpms_smooths()` returns the age
+smooth and the country effects (Figure 21 of the article).
+
+## 6. Joint probabilities
+
+`mplpms_probs()` gives, for each household, the probability that both food
+and non-food consumption fall below thresholds (the bloc means, as in the
+article, each country's poverty line split by its food share, or your own),
+under the fitted copula and under independence, and averages them by
+region, country or year.
+
+```{r probs, eval = FALSE}
+pr <- mplpms_probs(fit, "bloc_mean")
+pr_pl <- mplpms_probs(fit, "poverty_line", by = "country")
+```
+```{r probs-out}
+pre$probs
+pre$probs_pl$regional
+plot_mplpms_map(pre$probs, "ratio", geometry = pre$sim_geometry)
+```
+
+Extracts and stored bundles keep only these regional averages; printing
+them summarises the groups.
+
+## 7. Runtime
+
+Fit time grows quickly with the number of households and regions. The
+simulated fit above (1,500 households, 9 regions) took
+`r round(pre$time_min * 60)` seconds. On the full WAEMU data (119,189
+households, 103 regions):
+
+* the legacy fit (raw weights) takes about 20 minutes;
+* corrected fits with normalised weights take two to five hours each
+  (Gaussian about 2.5 hours, Joe about 4.6 hours on one core), because the
+  smoothing-parameter loop iterates many more times.
+
+Practical options:
+
+* `fit_cache()` stores a fit and reads it back on later runs;
+* `mplpms_compare(..., parallel = )` fits several copulas at once, and
+  `cache_dir` keeps each fit;
+* `subsample_profile()` draws a stratified cluster subsample (whole
+  enumeration areas) on which exploratory fits stay short;
+* `iterlimsp` (passed to `GJRM::gjrm()`) caps the smoothing-parameter
+  iterations;
+* `run_monitoring(mplpms_fit = )` takes a stored fit or extract, so reports
+  and the Shiny app never refit.

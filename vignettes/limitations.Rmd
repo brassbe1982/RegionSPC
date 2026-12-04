@@ -1,0 +1,294 @@
+---
+title: "Addressing the limitations of the monitoring framework"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Addressing the limitations of the monitoring framework}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, dpi = 72, out.width = "100%")
+```
+
+Section 5.2 of the companion article lists six limitations of the monitoring
+framework, and Section 5.3 the region-level analyses it leaves for further
+work. RegionSPC has a function for each (see `?limitations`). This vignette
+takes them in turn, each with a short simulated example and, where it
+exists, the stored result on the WAEMU data (aggregates computed from the
+EHCVM microdata, which do not ship with the package).
+
+Steps that fit a copula regression take seconds to minutes, so their code is
+shown with `eval = FALSE` and their output is read from small files computed
+by `data-raw/vignette_precompute.R` with exactly that code.
+
+```{r setup}
+library(RegionSPC)
+pre <- readRDS("precomputed/limitations.rds")    # simulated examples
+waemu <- readRDS("precomputed/waemu_limitations.rds")  # WAEMU aggregates
+p <- harmonise_profiles(read_ehcvm_welfare_df(waemu_synthetic))
+```
+
+## 5.2.1 Log-normal margins
+
+The Phase II model assumes log-normal margins, checked on the pooled sample
+only. `margin_diagnostics()` tests the probability integral transforms (PIT)
+of a fitted model by subgroup (residency, gender of the head, the poorest
+regions); `mplpms_pit()` extracts them from a fit. Under a correct model the
+PITs are uniform:
+
+```{r margins-diag}
+set.seed(2)
+n <- 3000
+pit <- data.frame(u1 = runif(n), u2 = runif(n),
+                  Residency = sample(c("Urban", "Rural"), n, TRUE),
+                  hgender2 = sample(c("Male", "Female"), n, TRUE),
+                  region_id = sample(1:10, n, TRUE),
+                  food = rlnorm(n, 13), nonfood = rlnorm(n, 12),
+                  hhsize = 5, weight = 1)
+md <- margin_diagnostics(pit)
+md
+```
+
+`margin_select_subgroup()` refits the margins (log-normal, gamma, Weibull,
+Dagum, Singh-Maddala, ...) by subgroup and ranks them by AIC:
+
+```{r margins-select, eval = FALSE}
+ms <- margin_select_subgroup(p, by = "gender",
+                             margins = c("LN", "GA", "DAGUM"),
+                             covariates = c("year", "hhsize"), n_max = 600)
+```
+```{r margins-select-out}
+attr(pre$margin_select, "best")
+```
+
+On the WAEMU data the log-normal is the best margin in only 1 of 14
+subgroup-by-response cells; Singh-Maddala, Dagum and Fisk margins fit better
+(`LN_delta_AIC` is the AIC gap of the log-normal):
+
+```{r margins-waemu}
+knitr::kable(waemu$margin_best, digits = 1)
+```
+
+## 5.2.2 Endogeneity of education and participation
+
+`endog_check()` fits a recursive copula model in which a binary covariate
+(e.g. a diploma) is endogenous, and reports the correlation `rho` between the
+unobservables of the two equations.
+
+```{r endog, eval = FALSE}
+set.seed(5)
+n <- 1500
+cl <- rep(1:150, each = 10)
+z <- rnorm(150)[cl]
+e1 <- rnorm(n); e2 <- 0.4 * e1 + sqrt(1 - 0.16) * rnorm(n)
+ed <- as.integer(0.8 * z + e1 > 0)
+d <- data.frame(food = exp(12 + 0.3 * ed + 0.5 * e2), cluster = cl,
+                educ = ed, x = rnorm(n), weight = 1)
+endog_check(d, outcome = "food", endog = "educ", covariates = "x")
+```
+
+The method needs a valid instrument. The default leave-one-out cluster mean
+is invalid when outcomes share cluster effects, as they do in the EHCVM
+(residual intra-cluster correlation about 0.3), so **no WAEMU result is
+reported** and the function prints a caution. Give a credible instrument in
+`instrument` before reading `rho`.
+
+## 5.2.3 One copula family for all regions
+
+`local_copula()` selects a copula family by region, by country or for the
+set of flagged regions from the PITs of a fit, and reports Kendall's tau and
+the tail dependence coefficients. The PITs of the simulated Phase II fit of
+`vignette("phase2-mplpms")` (a Gaussian copula with tau = 0.35):
+
+```{r local}
+pit2 <- readRDS("precomputed/phase2.rds")$pit
+lc <- local_copula(pit2, by = "region_id", engine = "grid", min_n = 50)
+lc[, c("unit", "n", "family", "tau", "lambda_L")]
+```
+
+On the WAEMU data the t copula beats the Gaussian in all eight countries,
+with modest lower-tail dependence:
+
+```{r local-waemu}
+knitr::kable(waemu$local_copula_country[, c("unit", "n", "family", "tau",
+                                            "lambda_L",
+                                            "delta_aic_gaussian")],
+             digits = 3)
+```
+
+## 5.2.4 The neighbourhood graph
+
+The MRF smoother needs a neighbourhood graph, which is a modelling choice.
+`adjacency_sensitivity()` refits the spatial model with several graphs and
+compares the regional effects.
+
+```{r adjacency, eval = FALSE}
+set.seed(6)
+sim <- mplpms_simulate(n = 1500, n_regions = 12, ncol = 4)
+adjacency_sensitivity(sim$data, types = c("rook", "queen", "knn"),
+                      reference = "rook", geometry = sim$geometry,
+                      covariates = c("year", "x1", "x2"), k = 3)$comparison
+```
+```{r adjacency-out}
+pre$adjacency[, c("type", "reference", "parameter", "spearman_total",
+                  "max_abs_diff")]
+```
+
+On the WAEMU data the regional totals are essentially invariant to the graph,
+including the scrambled legacy graph (finding A9):
+
+```{r adjacency-waemu}
+knitr::kable(waemu$adjacency[, c("type", "parameter", "spearman_total",
+                                 "spearman_region", "max_abs_diff")],
+             digits = 3)
+```
+
+## 5.2.5 Reference values and run lengths
+
+The rules S2 and S3 compare indices with an economic reference (the bloc
+mean, the previous value), so their false-alarm rate is undefined. RegionSPC
+adds calibrated flags with design-based standard errors, funnel limits, and
+Shewhart, EWMA and CUSUM limits for series of three or more profiles, with
+their average run lengths.
+
+```{r limits}
+tab <- spc_indices(p, indices = c("fgt0", "watts"))
+sig <- spc_signals(tab, calibrated = TRUE, fdr = TRUE)
+s <- as.data.frame(sig)
+table(rule = s$S2_2021, calibrated = s$S2cal_2021)
+head(spc_limits_funnel(tab, "fgt0"))
+
+series <- data.frame(unit = rep(c("A", "B", "C"), each = 4),
+                     year = rep(c(2018, 2021, 2024, 2027), 3),
+                     value = c(0.40, 0.41, 0.40, 0.47, 0.30, 0.31, 0.30,
+                               0.30, 0.50, 0.49, 0.50, 0.51), se = 0.01)
+spc_limits_sequential(series, method = "cusum",
+                      baseline_profiles = c(2018, 2021))
+spc_arl(method = "cusum", shift = c(0, 1), nsim = 200, seed = 1)
+```
+
+On the WAEMU data, the number of regions flagged by each rule and by its
+calibrated version:
+
+```{r limits-waemu}
+knitr::kable(waemu$flags)
+```
+
+### Monte Carlo summary
+
+The Monte Carlo study in `inst/montecarlo/` simulates a 103-region bloc in
+which no region is out of control, then shifts ten regions. Per rule: the
+false-alarm rate (share of in-control regions flagged per profile), the
+in-control average run length and the power against a fall of 0.2 log
+points in mean consumption.
+
+```{r mc}
+mc <- utils::read.csv(system.file("montecarlo", "results",
+                                  "mc_signals_headline.csv",
+                                  package = "RegionSPC"),
+                      check.names = FALSE)
+knitr::kable(mc[mc$index == "fgt0",
+                c("rule", "far", "arl0", "power_t1_mean_-0.2")],
+             digits = 3, row.names = FALSE)
+```
+
+Rules S2 and S3 flag about half of the in-control regions; the calibrated
+rules (S2\*, S3\*, the 99.8% funnel and the Shewhart chart) keep the
+false-alarm rate small while still detecting shifts of 0.2 to 0.3 log
+points. The index study checks the design-based intervals:
+
+```{r mc-indices}
+mi <- utils::read.csv(system.file("montecarlo", "results",
+                                  "mc_indices.csv", package = "RegionSPC"))
+knitr::kable(mi[mi$icc == 0.2 & mi$index %in% c("gini", "fgt0", "watts"),
+                c("index", "n", "bias", "se_ratio", "coverage")],
+             digits = 3, row.names = FALSE)
+```
+
+and the Phase II study the copula regression (coverage of model-based
+intervals; 50 replications):
+
+```{r mc-mplpms}
+mm <- utils::read.csv(system.file("montecarlo", "results",
+                                  "mc_mplpms.csv", package = "RegionSPC"))
+knitr::kable(mm[, c("scenario", "parameter", "true", "bias", "coverage")],
+             digits = 3, row.names = FALSE)
+```
+
+## 5.2.6 Survey design and the welfare measure
+
+The published model ignores the clustering and stratification of the
+survey. `design_bootstrap()` refits the Phase II model on cluster bootstrap
+samples drawn within strata and reports the design effects of the
+coefficients and of the dependence.
+
+```{r design, eval = FALSE}
+set.seed(7)
+sim <- mplpms_simulate(n = 1200, n_regions = 6, ncol = 3)
+d <- sim$data
+d$cluster <- paste(d$region_id, sample(1:8, nrow(d), TRUE))
+d$strata <- d$region_id
+f <- mplpms_formula(d, mean_covariates = "x1",
+                    disp_covariates = character(), country_re = FALSE,
+                    region_smooth = "re")
+design_bootstrap(d, formula = f, B = 8, cores = 1, recode = "none")$summary
+```
+```{r design-out}
+pre$design
+```
+
+On a WAEMU subsample of 10,024 households (841 clusters, B = 50) the median
+design effects are between 2.3 and 4.3, so model-based intervals are about
+1.5 to 2 times too narrow:
+
+```{r design-waemu}
+knitr::kable(waemu$design[, c("equation", "median_deft", "median_deff")],
+             digits = 2)
+```
+
+The welfare measure is set by `welfare_measure()`: nominal or real
+(`pcexp`) consumption, per capita or per adult equivalent, with spatial and
+temporal deflators.
+
+```{r welfare}
+q <- welfare_measure(p, name = "nominal_pc")          # the paper's measure
+q <- welfare_measure(q, concept = "pcexp", name = "real_pc")
+q <- welfare_measure(q, deflate = "both", name = "nominal_deflated")
+summary(q[, c("nominal_pc", "real_pc", "nominal_deflated")])
+```
+
+## 5.3 Region-level tests of the Phase I–Phase II readings
+
+Table 8 of the article reads Phase I signals jointly with Phase II
+parameters. `spc_link()` builds that table region by region,
+`dfl_decompose()` splits an index change into a composition and a within
+part, and `dependence_shift()` tests whether the dependence between food and
+non-food spending rose more where poverty rose.
+
+```{r dfl}
+p$urban <- factor(p$milieu == 1)
+dfl_decompose(p, covariates = c("urban", "hhsize", "hage"),
+              index = "fgt0", by = "country")
+```
+
+```{r shift, eval = FALSE}
+set.seed(4)
+sim <- mplpms_simulate(n = 1500, n_regions = 6, ncol = 3)
+dependence_shift(sim$data, mean_covariates = c("year", "x1"),
+                 disp_covariates = "year", region_smooth = "re",
+                 recode = "none")$regions
+```
+```{r shift-out}
+pre$shift[, c("region_id", "tau_2018", "tau_2021", "dtau", "p_value")]
+```
+
+On the WAEMU data there is no association between the change in dependence
+and the change in poverty across the 103 regions:
+
+```{r shift-waemu}
+knitr::kable(waemu$shift[waemu$shift$index == "watts",
+                         c("test", "estimate", "p_value")],
+             digits = 3, row.names = FALSE)
+```

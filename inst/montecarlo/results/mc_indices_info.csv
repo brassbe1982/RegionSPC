@@ -1,0 +1,2 @@
+"study","reps","cores","seed","minutes","regions","hh_per_ea","ea_per_region","icc","truth_grid"
+"indices",1000,2,20261204,2.95,6,12,"10 20 40 80","0 0.2",600

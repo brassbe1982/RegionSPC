@@ -1,0 +1,168 @@
+---
+title: "Monitoring another regional bloc"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Monitoring another regional bloc}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, dpi = 72, out.width = "100%")
+```
+
+Nothing in RegionSPC is specific to WAEMU except the built-in bloc
+specification, `bloc_waemu()`, and its bundled region layer. This vignette
+sets up a fictitious bloc, the *Lake Union*, with three countries and fifteen
+regions, and runs the monitoring workflow on it. It then sketches the same
+steps for a real bloc such as ECOWAS or CEMAC.
+
+```{r setup}
+library(RegionSPC)
+```
+
+## 1. Households and geometry
+
+`simulate_bloc()` draws a synthetic bloc with a survey design (enumeration
+areas within regions), a known truth and, here, two regions whose mean
+consumption falls by 0.4 log points between the two profiles. Its truth
+holds a square-grid region layer, which stands in for your own boundaries.
+
+```{r simulate}
+sim <- simulate_bloc(n_countries = 3, regions_per_country = 5,
+                     ea_per_region = 8, hh_per_ea = 10,
+                     shifts = data.frame(region_id = c(4, 12), type = "mean",
+                                         size = -0.4),
+                     population_seed = 3, seed = 4, n_truth = 40)
+tr <- attr(sim, "truth")
+head(sim[, c("country", "region", "region_id", "year", "hhweight", "dali",
+             "dnal", "hhsize", "zref")])
+geo <- tr$geometry
+geo
+```
+
+With real data the geometry is any `sf` polygon layer with the columns
+`country`, `region` and `region_id`, for example a geoBoundaries ADM1
+download read with `sf::st_read()`.
+
+## 2. The bloc specification
+
+A `bloc_spec()` lists the countries (with the administrative level of their
+monitoring regions), the region crosswalk (survey region codes to monitoring
+regions, which is where merges such as Ménaka into Gao are declared) and the
+poverty lines by country and year.
+
+```{r spec}
+r <- tr$regions
+spec <- bloc_spec(
+  name = "Lake Union",
+  countries = data.frame(country = unique(r$country),
+                         name = c("Northland", "Midland", "Southland"),
+                         admin_level = 1),
+  regions = data.frame(country = r$country, code = r$region_id,
+                       region = r$region, region_id = r$region_id),
+  poverty_lines = tr$poverty_lines,
+  currency = "LUD")
+spec
+```
+
+Specifications are plain lists and can be kept as YAML files:
+
+```{r yaml, eval = requireNamespace("yaml", quietly = TRUE)}
+f <- file.path(tempdir(), "lake_union.yaml")
+write_bloc_spec(spec, f)
+identical(read_bloc_spec(f)$poverty_lines, spec$poverty_lines)
+```
+
+## 3. The profile
+
+`as_profile()` maps the columns of any household table onto the profile
+layout. The simulated table uses the column names of the EHCVM welfare files
+(`hhweight`, `grappe`, `dali`, `dnal`, `zref`), which are the defaults; with your
+own data you name the columns.
+
+```{r profile}
+p <- as_profile(sim, region_id = "region_id", strata = "strata")
+p[1:3, c("country", "region", "region_id", "year", "weight", "cluster",
+         "strata", "food", "nonfood")]
+```
+
+## 4. Monitoring
+
+`run_monitoring()` takes the specification, the profile and the geometry.
+
+```{r run}
+b <- run_monitoring(spec, p, geometry = geo,
+                    steps = c("indices", "signals", "register", "anova"),
+                    indices = c("gini", "watts", "fgt0", "fgt1"))
+b
+b$register$rule
+plot(b, "map", index = "fgt0", profile = "change")
+```
+
+The two regions with a simulated fall in consumption are known:
+
+```{r truth}
+tr$shifted
+```
+
+## 5. Phase II adjacency
+
+The Markov random field smoother of the Phase II model needs a neighbour
+structure for the regions. `region_adjacency()` builds it from the geometry
+(queen or rook contiguity, contiguity within countries, a distance band or
+k nearest neighbours), and `mplpms_adjacency()` links any region without a
+neighbour (an island) to its nearest region.
+
+```{r adjacency}
+a <- mplpms_adjacency(geo, type = "queen")
+a
+```
+
+Pass it to `mplpms_formula(profile, xt = a)` or `mplpms(profile,
+adjacency = a)`; see `vignette("phase2-mplpms")`.
+
+## 6. A real bloc: ECOWAS or CEMAC as a sketch
+
+For a real bloc the steps are the same; only the inputs change. A sketch for
+the six CEMAC countries, with harmonised household surveys and an ADM1
+boundary layer supplied by the user:
+
+```{r cemac, eval = FALSE}
+library(sf)
+regions <- read.csv("cemac_regions.csv")      # country, code, region, region_id
+lines   <- read.csv("cemac_poverty_lines.csv")  # country, year, poverty_line
+spec <- bloc_spec(
+  name = "CEMAC",
+  countries = data.frame(country = c("CMR", "CAF", "TCD", "COG", "GNQ", "GAB"),
+                         name = c("Cameroon", "Central African Republic",
+                                  "Chad", "Congo", "Equatorial Guinea",
+                                  "Gabon"),
+                         admin_level = 1),
+  regions = regions, poverty_lines = lines, currency = "XAF")
+
+geo <- st_read("cemac_adm1.gpkg")             # e.g. geoBoundaries ADM1
+geo <- bloc_geometry(spec, regions = geo, region_col = "shapeName")
+
+hh <- read.csv("cemac_households.csv")
+p  <- as_profile(hh, country = "iso3", region = "adm1_name",
+                 year = "survey_year", weight = "hh_weight",
+                 cluster = "psu", strata = "stratum", hhsize = "hh_size",
+                 poverty_line = "zline", food = "food_exp",
+                 nonfood = "nonfood_exp", bloc = "CEMAC")
+b <- run_monitoring(spec, p, geometry = geo)
+render_report(b, "bloc", lang = "fr", format = "docx")
+```
+
+Points to check for a new bloc:
+
+* poverty lines: one per country and year, in the currency and welfare
+  concept of the consumption aggregate (nominal or real per capita, see
+  `welfare_measure()`);
+* the survey design: cluster and stratum identifiers, so that the standard
+  errors and calibrated signals are design based;
+* the region crosswalk: every survey region must map to exactly one
+  monitoring region, and the names of the geometry must match it
+  (`bloc_geometry()` checks this);
+* the licence of the boundary layer, if you redistribute it.
