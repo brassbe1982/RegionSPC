@@ -9,6 +9,10 @@ navbar:
   structure:
     left: [intro, reference, articles, news]
     right: [search, github]
+  components:
+    intro:
+      text: Get started
+      href: articles/getting-started.html
 
 articles:
   - title: Get started
