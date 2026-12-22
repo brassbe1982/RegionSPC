@@ -1,0 +1,13 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  getting-started: getting-started.html
+  limitations: limitations.html
+  new-bloc: new-bloc.html
+  phase2-mplpms: phase2-mplpms.html
+  waemu-replication: waemu-replication.html
+last_built: 2026-12-22T05:12Z
+urls:
+  reference: https://brassbe1982.github.io/RegionSPC/reference
+  article: https://brassbe1982.github.io/RegionSPC/articles
